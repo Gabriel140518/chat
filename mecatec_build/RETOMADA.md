@@ -15,8 +15,8 @@ Ordem dos passos (S = pasta de rascunho da sessão):
 6. `galpao/finaliza_galpao.sh h $S/galpao/h $S/galpao/som.wav $S/venv/bin/python $S/galpao` faz acabamento, capa, vídeo final e versão de WhatsApp.
 7. Versão vertical: os mesmos comandos do passo 4 com `vertical` e a pasta `$S/galpao/v`, e o passo 6 com `v`. Em `$S/galpao` há duas filas prontas, `tudo.sh` (horizontal) e `tudo_v.sh` (vertical, começa quando a primeira termina); basta rodar de novo para retomar.
 8. `07_roteiro_video.py quadros $S/galpao/h` e `07_roteiro_video.py` refazem os quadros avulsos e o roteiro de filmagem.
-7. Conferir folha de quadros e volume, atualizar `CREDITOS_E_USO.md`, enviar com SendUserFile, commit e push.
-8. Apagar o agendamento "Continuar vídeos MECATEC" e avisar o usuário.
+9. Conferir folha de quadros e volume, atualizar `CREDITOS_E_USO.md`, enviar com SendUserFile, commit e push.
+10. Apagar o agendamento "Continuar vídeos MECATEC" e avisar o usuário.
 
 Avisos da entrega: imagens em simulação 3D, medidas e vizinhança arbitradas, sem elevador e sem recepção (premissa), carros modelados por código sem emblemas, som do motor simulado, trilha The Complex (Kevin MacLeod, CC BY 4.0).
 
