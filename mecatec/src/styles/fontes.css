@@ -1,0 +1,37 @@
+/* Fontes próprias do aplicativo (Saira e Barlow, licença OFL em /licenses). */
+@font-face {
+  font-family: 'Mecatec Display';
+  src: url('../assets/fonts/mecatec-display-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mecatec Display';
+  src: url('../assets/fonts/mecatec-display-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mecatec Text';
+  src: url('../assets/fonts/mecatec-text-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mecatec Text';
+  src: url('../assets/fonts/mecatec-text-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mecatec Text';
+  src: url('../assets/fonts/mecatec-text-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Mecatec Text';
+  src: url('../assets/fonts/mecatec-text-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
