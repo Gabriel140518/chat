@@ -37,6 +37,8 @@ def cena(t):
     nv = lim(t, m(2), m(4)) * (1 - .55 * lim(t, SAI, SAI + 1)) * (1 - lim(t, FIM - .7, FIM - .05))
     if t < SAI + .8: F, z = arvore(t)
     else: F, z = np.zeros((H, W, 3), np.float32), 1.06
+    if SAI <= t < SAI + .8:                                                                 # o triângulo saiu do topo: apaga o corpo que ficaria parado
+        s = 190.5 * 1.06; yb = 760 + (200 - 2.92 * 190.5) * 1.06; k = np.clip((.25 * s + 22 - np.abs(XX - W / 2)) / 10, 0, 1) * np.clip((yb + 10 - YY) / 6, 0, 1) * np.clip((YY - yb + .48 * s + 22) / 10, 0, 1); F = F * (1 - k * lim(t, SAI, SAI + .1))[..., None]
     if t >= f.TB: F = F + f.peca('logo').abre(t)
     if t >= SAI:                                                                            # o topo da árvore desce e vira o triângulo do A
         e = sua(lim(t, SAI, SAI + .95)); yb, l, h = alvo(); s = 190.5 * 1.06; P0 = (760 + (960 - 2.92 * 190.5 - 760) * 1.06, .25 * s, .48 * s); q = [a + (b - a) * e for a, b in zip(P0, (yb, l, h))]; F = triangulo(F, W / 2, q[0], q[1], q[2], 1 - sua(lim(t, f.TB + .75, f.TB + 1.15)))

@@ -24,3 +24,9 @@ Os créditos também aparecem na tela final do vídeo. Não corte essa parte.
 
 ## Ferramenta do som
 engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
+
+## Vídeo de Natal (MECATEC_natal_vertical_1080x1920.mp4)
+
+- Trilha: "Noite Feliz", melodia de Franz Xaver Gruber (1818), em domínio público. Arranjo e som sintetizados para este projeto; nenhuma gravação de terceiros foi usada. Não exige crédito.
+- Ronco da abertura: o mesmo som simulado do vídeo da marca.
+- Imagens: símbolo e árvore em simulação 3D (arte conceitual). Não usa o modelo de veículo.
