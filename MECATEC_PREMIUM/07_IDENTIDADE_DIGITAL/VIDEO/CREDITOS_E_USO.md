@@ -5,6 +5,9 @@
 |---|---|
 | `MECATEC_video_horizontal_1920x1080.mp4` | YouTube, site, TV da recepção, apresentação |
 | `MECATEC_video_vertical_1080x1920.mp4` | Reels, Stories, TikTok |
+| `MECATEC_galpao_horizontal_1920x1080.mp4` | Voo de drone pelo galpão: YouTube, site, TV da recepção |
+| `QUADROS_GALPAO/` | Sete quadros do voo, sem legenda, para publicação ou estudo |
+| `roteiro_para_filmar_a_oficina_real.pdf` | Como gravar as mesmas seis tomadas no galpão verdadeiro |
 | `..._whatsapp.mp4` | Versões leves, abaixo de 16 MB, para enviar por WhatsApp |
 | `capa_horizontal.jpg`, `capa_vertical.jpg` | Capa da publicação |
 
@@ -32,3 +35,11 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 - Imagens: símbolo e árvore em simulação 3D (arte conceitual). Não usa o modelo de veículo.
 - Letra caligráfica: fonte Great Vibes, de TypeSETit, licença SIL OFL 1.1 (uso comercial livre), com floreios e acabamento em metal desenhados para este vídeo.
 - Nesta peça o descritor aparece como "OFICINA AUTOMOTIVA", sem "PREMIUM", a pedido.
+
+## Vídeo do galpão (MECATEC_galpao_horizontal_1920x1080.mp4)
+
+- Imagens: simulação 3D completa (arte conceitual), modelada para este vídeo. O galpão, as medidas, a fachada, a rua, a vizinhança e a posição dos carros foram arbitrados. Não reproduzem a oficina real nem o endereço. O aviso "Imagens em simulação 3D" aparece na tela final: não corte. Ao publicar um dos quadros avulsos, escreva "Imagem em simulação 3D" na legenda.
+- Carros: modelados por código, com proporções inspiradas em carros populares, picapes, Kombi e Opala SS. Não têm emblema de montadora, e as placas trazem a palavra MECATEC. A legenda "Opala SS" apenas identifica o carro clássico; não indica parceria com o fabricante.
+- Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+- Ronco: som sintetizado por simulação física de um motor de seis cilindros em linha, genérico (engine-sim, licença MIT). Não é gravação de um Opala.
+- Este vídeo não usa o modelo "Car Concept".
