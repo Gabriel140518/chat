@@ -1,13 +1,21 @@
 # Estado do trabalho (para a retomada automática)
 
-## Em andamento: vídeo do galpão em vertical (pedido de 24/12, 16:09 UTC)
+## Situação em 24/12, 19:40 UTC
 
-Pedido: "faz a versão vertical com esse mesmo final" (9:16, para Status e Reels). S = pasta de rascunho da sessão.
-* Voo com enquadramento próprio (`voo.py`, trajetória `CHV`, já conferida até o quadro 400): `$S/galpao/voo_v.sh` grava em `$S/galpao/v`, quadros prontos são pulados, termina com `FIM_VOO_V` em `voo_v.log`. Quadros pares no geral; todos entre 150 e 240.
-* Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`, conferidos por prévia). `$S/galpao/det_v.sh` (log `det_v2.log`) grava em `$S/galpao/det/qv`, primeiro os pares, depois os ímpares; termina com `FIM_DET_V`. Prontos são pulados.
-* Montagem: `filme_premium.py v $S ...` já adaptado (mãos em pé em `maos.py`, reflexo do piso na frente do Opala). `$S/galpao/partes_v.sh` monta o que não depende de render: abertura, primeiro voo, mãos e assinatura, em `$S/galpao/premium_v.mkv.partes` (partes de 24 quadros).
-* `$S/galpao/fecha_v.sh` (log `fecha_v.log`) espera `FIM_DET_V` e `FIM_VOO_V`, monta o filme (`filme_premium.py v $S filme $S/galpao/premium_v.mkv`) e grava as versões de entrega (`finaliza_premium.sh v $S $S/venv/bin/python`); termina com `FIM_FECHA_V`. Parte montada antes de o quadro definitivo existir deve ser apagada antes. O som é o mesmo da horizontal (`$S/galpao/som_premium.wav`).
-* No fim: conferir, enviar com SendUserFile, rodar `$S/galpao/docs_v.py` (créditos e corpo do PR 1), commit, push e desativar o agendamento "Continuar vídeos MECATEC".
+Todos os vídeos pedidos foram entregues: institucional, Natal, galpão horizontal e vertical e "como usar o aplicativo". Nada está em execução.
+
+Pendências do projeto, na ordem:
+1. Resposta do cliente: usar nas peças da marca o telefone (33) 99942-2127, o CNPJ e o endereço que já estão no aplicativo? Sem autorização, não alterar.
+2. Manual: fotos das páginas 1, 5 e 25 em 300 dpi, página 22 (orçamentos) descrevendo o aplicativo publicado em vez do protótipo, e regerar com `09_manual.py`. Fazer junto com o item 1 para não regerar duas vezes.
+3. Conferência final do pacote e envio.
+
+## Vídeo do galpão em vertical (pedido de 24/12, 16:09 UTC): entregue em 24/12, 19:38 UTC
+
+Mesmo filme da horizontal v3, com enquadramento próprio para 9:16. S = pasta de rascunho da sessão.
+* Voo: `voo.py` com a trajetória `CHV`, quadros em `$S/galpao/v` (pares no geral; todos entre 150 e 240, na passagem pela porta).
+* Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`). Quadros em `$S/galpao/det/qv`.
+* Montagem: `filme_premium.py v $S filme $S/galpao/premium_v.mkv`, depois `finaliza_premium.sh v $S $S/venv/bin/python`. O som é o mesmo da horizontal (`$S/galpao/som_premium.wav`).
+* Processos longos: o ambiente encerra tarefas de segundo plano após 2 horas. Os scripts de render pulam quadros prontos, então basta repetir o comando.
 
 ## Vídeo "como usar o aplicativo" (pedido de 24/12, 16:10 UTC): refeito sobre o aplicativo publicado, entregue em 24/12, 17:59 UTC
 
@@ -36,7 +44,7 @@ Para refazer: 1) `galpao/maos.sh <pasta S>` extrai os quadros dos clipes para `$
 
 Situação em 24/12, 13:04 UTC: os pedidos de vídeo foram entregues (Natal v2 e galpão com a abertura da marca, closes e drone). O texto abaixo fica como roteiro para refazer ou alterar.
 
-Pendências do projeto: versão vertical da nova montagem do galpão (faltam voo e closes verticais), fotos das páginas 1, 5 e 25 do manual em 300 dpi, e respostas do cliente sobre telefone (12 dígitos), CNPJ e o uso de "Oficina Automotiva Premium" na fachada.
+Também em aberto com o cliente: o uso de "Oficina Automotiva Premium" na fachada.
 
 ## Montagem do vídeo do galpão (a de voo único foi descartada)
 

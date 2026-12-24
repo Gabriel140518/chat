@@ -6,13 +6,14 @@
 | `MECATEC_video_horizontal_1920x1080.mp4` | YouTube, site, TV da recepção, apresentação |
 | `MECATEC_video_vertical_1080x1920.mp4` | Reels, Stories, TikTok |
 | `MECATEC_galpao_horizontal_1920x1080.mp4` | Galpão: abertura da marca, voo de drone, closes e cenas de mãos no final. YouTube, site, TV da recepção |
+| `MECATEC_galpao_vertical_1080x1920.mp4` | O mesmo filme do galpão em pé, com o mesmo final. Reels, Stories, TikTok, Status |
 | `QUADROS_GALPAO/` | Sete quadros do voo e oito closes, sem legenda, para publicação ou estudo. `galpao_maos.jpg` sai de um clipe de banco de vídeo: só referência do roteiro, não publique avulso |
 | `roteiro_para_filmar_a_oficina_real.pdf` | Como gravar as seis tomadas e oito closes no galpão verdadeiro |
 | `..._whatsapp.mp4` | Versões leves, abaixo de 16 MB, para enviar por WhatsApp |
-| `capa_horizontal.jpg`, `capa_vertical.jpg`, `capa_galpao_horizontal.jpg` | Capa da publicação |
+| `capa_horizontal.jpg`, `capa_vertical.jpg`, `capa_galpao_horizontal.jpg`, `capa_galpao_vertical.jpg` | Capa da publicação |
 
 ## O que é real e o que é simulado
-* As imagens são simulações em 3D (arte conceitual), com uma exceção: as três cenas de mãos no final do vídeo do galpão são filmagens reais de banco de vídeo. Nada mostra a oficina, a equipe, clientes ou veículos de clientes.
+* As imagens são simulações em 3D (arte conceitual), com uma exceção: as três cenas de mãos no final dos vídeos do galpão são filmagens reais de banco de vídeo. Nada mostra a oficina, a equipe, clientes ou veículos de clientes.
 * O ronco não é gravação: é som sintetizado por simulação física de um motor V8 genérico. Não representa nenhum fabricante.
 * Os dados nas telas do aplicativo e do scanner são fictícios.
 * O telefone não aparece no vídeo, porque o número informado ainda precisa ser validado.
@@ -36,7 +37,7 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 - Letra caligráfica: fonte Great Vibes, de TypeSETit, licença SIL OFL 1.1 (uso comercial livre), com floreios e acabamento em metal desenhados para este vídeo.
 - Nesta peça o descritor aparece como "OFICINA AUTOMOTIVA", sem "PREMIUM", a pedido.
 
-## Vídeo do galpão (MECATEC_galpao_horizontal_1920x1080.mp4)
+## Vídeos do galpão (MECATEC_galpao_horizontal_1920x1080.mp4 e MECATEC_galpao_vertical_1080x1920.mp4)
 
 - Imagens: simulação 3D (arte conceitual), menos as cenas de mãos descritas abaixo. A abertura é a do vídeo da marca; o voo e os closes foram modelados para este vídeo. O galpão, as medidas, a fachada, a rua, a vizinhança e a posição dos carros foram arbitrados. Não reproduzem a oficina real nem o endereço. O aviso "Imagens ilustrativas: simulação 3D e cenas de banco de vídeo" aparece na tela final: não corte. Ao publicar um dos quadros avulsos, escreva "Imagem em simulação 3D" na legenda.
 - Cenas de mãos (39,4 s a 46,3 s), filmagens reais, sem rosto:
@@ -49,7 +50,7 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 - Carros: modelados por código, com proporções inspiradas em carros populares, picapes, Kombi e Opala SS. Não têm emblema de montadora, e as placas trazem a palavra MECATEC. A legenda "Opala SS" apenas identifica o carro clássico; não indica parceria com o fabricante.
 - Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 - Ronco: na abertura, o mesmo V8 simulado do vídeo da marca. No trecho do Opala, seis cilindros em linha, genérico. Os dois vêm de simulação física (engine-sim, licença MIT); nenhum é gravação de um carro real. Turbina, injeção, metal, vento, pano e aperto de mãos também são sintetizados.
-- Este vídeo não usa o modelo "Car Concept".
+- Estes vídeos não usam o modelo "Car Concept".
 
 ## Vídeo "como usar o aplicativo" (em `08_ORCAMENTOS/VIDEO_COMO_USAR`)
 
