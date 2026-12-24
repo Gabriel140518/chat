@@ -1,0 +1,108 @@
+name: MECATEC
+
+# Em pull request: confere tudo. Na branch main: confere e publica no GitHub Pages.
+on:
+  pull_request:
+    paths: ['mecatec/**', '.github/workflows/mecatec.yml']
+  push:
+    branches: [main]
+    paths: ['mecatec/**', '.github/workflows/mecatec.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mecatec-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: mecatec
+
+jobs:
+  verificar:
+    name: Tipos, lint, regras e compilação
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mecatec/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aplicativo
+          path: mecatec/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  uso:
+    name: Uso no iPhone (${{ matrix.motor }})
+    needs: verificar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { projeto: iphone-safari, motor: webkit }
+          - { projeto: iphone-chromium, motor: chromium }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mecatec/package-lock.json
+      - run: npm ci
+      # Os testes usam exatamente os arquivos que serão publicados.
+      - uses: actions/download-artifact@v7
+        with:
+          name: aplicativo
+          path: mecatec/dist
+      - run: npx playwright install --with-deps ${{ matrix.motor }}
+      - run: npx playwright test --project=${{ matrix.projeto }}
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: relatorio-${{ matrix.projeto }}
+          path: |
+            mecatec/playwright-report
+            mecatec/test-results
+          retention-days: 7
+
+  publicar:
+    name: Publicar no GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [verificar, uso]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: aplicativo
+          path: site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
+      - name: O que fazer se a publicação falhou
+        if: failure()
+        working-directory: .
+        run: echo "::error title=GitHub Pages desligado?::Abra Settings, Pages e escolha GitHub Actions em Source. Depois volte aqui e toque em Re-run failed jobs."
