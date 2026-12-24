@@ -1,0 +1,13 @@
+{
+  "_leia": "Fonte unica dos dados cadastrais. Preencha os campos vazios SOMENTE com base no CCMEI ou no comprovante de CNPJ e rode novamente os scripts.",
+  "marca": "MECATEC",
+  "assinatura": "GUSTAVO CARDOSO",
+  "descritor": "OFICINA AUTOMOTIVA PREMIUM",
+  "telefone": "339999422127",
+  "telefone_validado": false,
+  "nome_empresarial": "",
+  "cnpj": "",
+  "endereco": "",
+  "email": "",
+  "instagram": ""
+}

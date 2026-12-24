@@ -1,0 +1,189 @@
+MECATEC: MENSAGENS DE ATENDIMENTO
+Preencha os campos entre colchetes antes de enviar.
+
+============================================================
+1. PRIMEIRO CONTATO
+Objetivo: Responder rápido e pedir só o que é necessário para orientar.
+Quando enviar: Assim que a mensagem chegar.
+Cuidado: Não dê preço fechado por mensagem antes da inspeção. Informe faixa apenas para serviço padronizado.
+
+[/ola] Primeira resposta
+----------------------------------------
+Olá, [nome]. Aqui é [atendente], da MECATEC. Obrigado pelo contato.
+
+Para orientar você com precisão, me envie, por favor:
+1. Marca, modelo, ano e motor
+2. Quilometragem aproximada
+3. O que está acontecendo e quando começou
+
+Se houver ruído, um vídeo curto ajuda bastante. Com isso eu indico o melhor horário para a avaliação.
+
+[/fora] Fora do horário
+----------------------------------------
+Olá. Recebemos sua mensagem fora do horário de atendimento e respondemos a partir de [horário] do próximo dia útil.
+
+Se o veículo estiver parado em local de risco, acione sua seguradora ou um serviço de guincho.
+
+============================================================
+2. RECEPÇÃO DO VEÍCULO
+Objetivo: Registrar o estado do veículo e proteger os dois lados.
+Quando enviar: Na entrada, com a ficha de inspeção preenchida.
+Cuidado: Fotografe as quatro laterais, o painel ligado e cada avaria. Sem registro, a discussão posterior vira palavra contra palavra.
+
+[/recebido] Confirmação de entrada
+----------------------------------------
+[Nome], seu [veículo], placa [placa], foi recebido em [data], às [hora].
+
+Registramos: [km] km, combustível em [nível], avarias existentes: [descrição ou nenhuma], pertences: [lista ou nenhum].
+
+Seguem a ficha e as fotos. Se algo não conferir, me avise agora, por favor.
+
+Previsão do diagnóstico: [data e hora].
+
+============================================================
+3. IDENTIFICAÇÃO DO PROBLEMA
+Objetivo: Confirmar o sintoma nas palavras do cliente antes de abrir qualquer item.
+Quando enviar: Depois do relato, antes da inspeção.
+Cuidado: Registre a frase original do cliente na ordem de serviço. Sintoma é fato; causa só depois do teste.
+
+[/relato] Confirmação do relato
+----------------------------------------
+[Nome], quero confirmar se entendi bem o que você relatou:
+
+[Resumo do sintoma em uma frase], desde [quando], principalmente [em que condição].
+
+É isso mesmo? Houve algum serviço recente no veículo?
+
+============================================================
+4. INSPEÇÃO
+Objetivo: Explicar o que foi encontrado, como foi confirmado e qual é o risco.
+Quando enviar: Ao concluir os testes.
+Cuidado: Se o diagnóstico for cobrado, o valor precisa ter sido informado e aceito antes de começar.
+
+[/inspecao] Resultado da inspeção
+----------------------------------------
+[Nome], concluímos a inspeção do seu [veículo].
+
+O que encontramos: [falha em linguagem simples]
+Como confirmamos: [teste, medição ou código lido]
+Se não for corrigido: [consequência objetiva]
+
+Seguem as fotos. Preparo o orçamento e envio até [hora].
+
+============================================================
+5. APRESENTAÇÃO DO ORÇAMENTO
+Objetivo: Dar base para decidir: itens, prioridade, prazo e validade.
+Quando enviar: Junto com a imagem do orçamento.
+Cuidado: Um lembrete basta. Insistência reduz confiança.
+
+[/orcamento] Envio do orçamento
+----------------------------------------
+[Nome], segue o orçamento nº [número], com peças e mão de obra discriminadas.
+
+Total: R$ [valor]
+Validade: [data]
+Prazo: [dias] após a aprovação
+
+Agora: [itens de segurança ou funcionamento]
+Pode ser programado: [itens e prazo recomendado]
+
+Posso explicar qualquer item antes da sua decisão.
+
+[/lembrete] Lembrete único
+----------------------------------------
+[Nome], o orçamento nº [número] vale até [data]. Ficou alguma dúvida que eu possa esclarecer? Se preferir não seguir agora, sem problema: é só me avisar.
+
+============================================================
+6. APROVAÇÃO DO SERVIÇO
+Objetivo: Obter autorização expressa e confirmar o combinado.
+Quando enviar: Assim que o cliente decidir.
+Cuidado: Serviço sem autorização expressa é prática vedada pelo Código de Defesa do Consumidor (art. 39, VI). Guarde a resposta escrita.
+
+[/aprovar] Pedido de autorização
+----------------------------------------
+Para autorizar, responda: APROVO O ORÇAMENTO [número].
+
+[/aprovado] Confirmação
+----------------------------------------
+[Nome], autorização registrada em [data], às [hora], no valor de R$ [valor].
+
+Início: [data]
+Entrega prevista: [data e hora]
+
+Se surgir algo fora do orçamento, eu paro e consulto você antes de executar.
+
+[/recusado] Recusa
+----------------------------------------
+Sem problema, [nome]. O veículo fica disponível para retirada a partir de [hora], e o orçamento vale até [data].
+
+Recomendo atenção a [item de segurança], porque [motivo].
+
+============================================================
+7. EXECUÇÃO
+Objetivo: Informar antes que o cliente precise perguntar.
+Quando enviar: A cada etapa relevante ou uma vez por dia.
+Cuidado: Avise o atraso assim que souber dele, com motivo real e nova data.
+
+[/andamento] Atualização
+----------------------------------------
+[Nome], atualização do seu [veículo]: [etapa concluída].
+
+Próxima etapa: [etapa]. A entrega continua prevista para [data e hora].
+
+[/adicional] Item fora do orçamento
+----------------------------------------
+[Nome], durante o serviço identificamos [item], que não estava no orçamento. Esse item está parado, aguardando sua decisão.
+
+Segue o orçamento complementar nº [número], de R$ [valor], com fotos.
+
+[/atraso] Mudança de prazo
+----------------------------------------
+[Nome], a entrega do seu [veículo] mudou de [previsão anterior] para [nova previsão], porque [motivo real]. O valor aprovado não muda.
+
+============================================================
+8. CONFERÊNCIA FINAL
+Objetivo: Comprovar que o serviço foi testado.
+Quando enviar: Depois do teste e antes de chamar para retirada.
+Cuidado: Só envie com a lista de conferência da ordem de serviço assinada.
+
+[/conferencia] Conferência concluída
+----------------------------------------
+[Nome], seu [veículo] passou pela conferência final: níveis, fixações, vazamentos, leitura de códigos e [teste de rodagem, se autorizado].
+
+Resultado: [resultado real da conferência].
+
+Estou finalizando a documentação e já confirmo o horário de retirada.
+
+============================================================
+9. ENTREGA DO VEÍCULO
+Objetivo: Encerrar mostrando o que foi feito.
+Quando enviar: Com o veículo limpo e a documentação pronta.
+Cuidado: Entregue o kit: chaveiro, cartão de agradecimento, adesivo e cartão da próxima revisão preenchido.
+
+[/pronto] Veículo pronto
+----------------------------------------
+[Nome], seu [veículo] está pronto.
+
+Retirada: [data], das [hora] às [hora]
+Total aprovado: R$ [valor]
+Pagamento: [formas aceitas]
+
+Na entrega eu mostro o que foi feito, as peças substituídas e os cuidados recomendados. Reserve cerca de 10 minutos.
+
+============================================================
+10. PÓS-ATENDIMENTO
+Objetivo: Conferir o resultado e manter o vínculo com respeito.
+Quando enviar: Três dias depois e perto da próxima revisão.
+Cuidado: Lembrete de revisão só para quem autorizou. O registro fica no cadastro do cliente.
+
+[/retorno] Três dias depois
+----------------------------------------
+[Nome], aqui é [atendente], da MECATEC. Já se passaram três dias desde a entrega do seu [veículo]. Está tudo funcionando como esperado?
+
+Se notar ruído, luz no painel ou vazamento, me avise por aqui.
+
+[/revisao] Próxima revisão
+----------------------------------------
+[Nome], a próxima revisão do seu [veículo] está prevista para [mês] ou [km] km, o que vier primeiro. Itens recomendados: [itens].
+
+Quer que eu reserve um horário? Se preferir não receber lembretes, responda SAIR.
