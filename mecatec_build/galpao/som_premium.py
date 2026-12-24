@@ -23,11 +23,11 @@ poe(rele(), TT - .012, .42); poe(impacto(), TT, .38); [poe(impacto(), bar(2, k),
 poe(passa(.40, .30), bar(3) - 1.6, .15); poe(impacto(), bar(3), .34); v = filt(ruido(N), [120, 700], 'band'); poe(v * (curva(T, bar(3) - .1, bar(3) + .5) * (1 - curva(T, PORTAO - .4, PORTAO + .5)))[:, None], 0, .040); poe(passa(), PORTAO - 1.6, .17); poe(impacto(), PORTAO, .26)
 # peças: um toque de metal por corte
 for k, (f, d) in enumerate(((2350, .30), (640, .22), (980, .50), (1750, .60))): poe(metal(f, d), bar(6, k), .050); poe(impacto(), bar(6, k), .17)
-cl = metal(3100, .03)[:int(.05 * SR)] * np.exp(-np.arange(int(.05 * SR)) / SR / .010)[:, None]; [poe(cl, bar(6, 1) + .04 + q * .072, .045) for q in range(7)]
+cl = metal(3100, .03)[:int(.05 * SR)] * np.exp(-np.arange(int(.05 * SR)) / SR / .010)[:, None]; [poe(cl, bar(6, 1) + q * B / 8, .045) for q in range(7)]
 poe(passa(.40, .30), bar(7) - 1.6, .13); poe(impacto(), bar(7), .30); poe(passa(.7, .5, 3.0, 1.8), bar(9) - 1.8 - .1, .07)
 # turbina: assobio que sobe; injeção: estalos curtos
 n = int(2 * B * SR); t = np.arange(n) / SR; u = t / t[-1]; f = 1500 + 4300 * u ** 1.6; ph = 2 * np.pi * np.cumsum(f) / SR; w = (np.sin(ph) * .5 + np.sin(ph * 1.5 + 1) * .16) * (.25 + .75 * u) * np.exp(-((u - 1).clip(0)) * 9); ar = filt(ruido(n), [1800, 7000], 'band') * (.15 + .85 * u ** 1.5)[:, None]; tb = (np.stack([w, np.roll(w, 40)], 1) * .30 + ar * .55) * (curva(t, 0, .15) * (1 - curva(t, 2 * B - .10, 2 * B)))[:, None]; poe(tb + .4 * fftconvolve(tb, sala(1.2, 6000), axes=0)[:n], bar(10), .085)
-q = filt(ruido(int(.05 * SR)), [1200, 7000], 'band') * np.exp(-np.arange(int(.05 * SR)) / SR / .0045)[:, None]; [poe(q * (.7 + .3 * (k % 4 == 0)), bar(10, 2) + .03 + k * B / 6, .11) for k in range(12)]; poe(impacto(), bar(10), .14); poe(impacto(), bar(10, 2), .12)
+q = filt(ruido(int(.05 * SR)), [1200, 7000], 'band') * np.exp(-np.arange(int(.05 * SR)) / SR / .0045)[:, None]; [poe(q * (.7 + .3 * (k % 4 == 0)), bar(10, 2) + k * B / 6, .11) for k in range(12)]; poe(impacto(), bar(10), .14); poe(impacto(), bar(10, 2), .12)
 # Opala no escuro: grave que cresce, lanterna, partida e aceleradas (seis cilindros, 15% mais lento que a simulação)
 i0, i1 = bar(11), bar(13); f = 41.; gr = np.sin(2 * np.pi * f * T) * .6 + np.sin(2 * np.pi * f * 1.5 * T + .7) * .25; gr = gr * curva(T, i0, i1 - .2) * (1 - curva(T, i1 - .05, i1 + .05)) * (.85 + .15 * np.sin(2 * np.pi * .9 * T)); poe(np.stack([gr, gr], 1), 0, .13)
 poe(rele(), bar(12) - .012, .40); poe(impacto(), bar(12), .26)

@@ -17,7 +17,7 @@ C = [      # closes: arquivo, plano, quadro, título, como filmar
  ('close_farol', 'farol', 24, 'Farol acendendo', 'A 1 m, um pouco de lado. Comece com tudo apagado e acenda no meio da gravação.'),
  ('close_grade', 'grade', 8, 'Grade e emblema', 'Passe uma barra de LED de um lado para o outro, fora do quadro. O brilho corre pelo cromado.'),
  ('close_roda', 'roda', 8, 'Roda', 'Celular na altura do cubo, com o aro limpo. Aproxime devagar.'),
- ('close_capo', 'capo', 16, 'Capô com reflexo', 'Câmera baixa, voltada para o para-brisa, com a luz passando por cima do carro.'),
+ ('close_capo', 'capo', 24, 'Linha de luz no capô', 'De lado, na altura do capô, com a barra de LED do outro lado do carro. O reflexo vira uma linha.'),
  ('close_turbina', 'turbo', 20, 'Turbina', 'Peça limpa sobre a bancada, fundo escuro. Gire o rotor com a mão, nunca com o motor ligado.'),
  ('close_injecao', 'injecao', 16, 'Injeção', 'Bem perto, deslizando de lado. Peça limpa e fora do carro.'),
  ('close_freio', 'freio', 12, 'Disco e pinça', 'Carro no cavalete, roda fora. Gire o disco com a mão.'),

@@ -18,9 +18,9 @@ PLANOS = [(0, TT - P_FAROL, 'abertura', None), (TT - P_FAROL, b_(2, 2), 'close',
     (b_(10), b_(10, 2), 'close', 'turbo'), (b_(10, 2), b_(11), 'close', 'injecao'), (b_(11), b_(12) - P_TRAS, 'close', 'perfil'), (b_(12) - P_TRAS, b_(12, 2), 'close', 'tras'), (b_(12, 2), b_(13, 2), 'close', 'frente'), (b_(13, 2), b_(14), 'close', 'capo'),
     (b_(14), b_(16), 'voo', [(0, 515), (2, 556), (4, 592), (6, 616), (8, 632)]), (b_(16), FIM, 'assinatura', None)]
 # acabamento de cada close: exposição, ganho nas lâmpadas, aproximação inicial e final, ponto de interesse
-CL = dict(farol=(.45, 1.0, 1.00, 1.05, (.36, .45)), grade=(.35, 0, 1.03, 1.00, (.5, .5)), roda=(.35, 0, 1.00, 1.04, (.5, .55)), capo=(.10, 0, 1.00, 1.03, (.5, .6)), tras=(.35, .9, 1.00, 1.05, (.35, .5)), perfil=(.55, 0, 1.00, 1.04, (.5, .55)), frente=(.60, 1.4, 1.00, 1.03, (.5, .5)),
+CL = dict(farol=(.45, 1.0, 1.00, 1.05, (.36, .45)), grade=(.35, 0, 1.03, 1.00, (.5, .5)), roda=(.35, 0, 1.00, 1.04, (.5, .55)), capo=(.25, 0, 1.00, 1.03, (.4, .5)), tras=(.35, .35, 1.00, 1.04, (.5, .45)), perfil=(.55, 0, 1.00, 1.04, (.5, .55)), frente=(.60, 1.4, 1.00, 1.03, (.5, .5)),
     soquetes=(.25, 0, 1, 1.03, (.5, .5)), engrenagens=(.30, 0, 1, 1.03, (.5, .5)), freio=(.35, 0, 1, 1.03, (.6, .5)), chaves=(.25, 0, 1, 1.03, (.5, .5)), turbo=(.30, 0, 1, 1.03, (.5, .5)), injecao=(.35, 0, 1, 1.03, (.5, .5)))
-VEL = dict(capo=.58)     # capô em câmera lenta: só o trecho em que o reflexo corre pela pintura, antes de chegar ao para-brisa
+VEL = {}     # planos em câmera lenta: nome e velocidade
 # ------------------------------------------------ leitura dos closes
 @functools.lru_cache(24)
 def exr(nome, k): return le(Q / nome / f'{k:04d}.exr')
@@ -52,11 +52,18 @@ def zoom(F, z, b, c=(.5, .5)):
     n = 1 if b < .003 else int(np.clip(b * 160, 5, 18)); cx, cy = W * c[0], H * c[1]; o = np.zeros_like(F)
     for k in range(n): zz = z * (1 + b * k / n); o += cv2.warpAffine(F, np.float32([[zz, 0, cx * (1 - zz)], [0, zz, cy * (1 - zz)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101) / n
     return o
+def alisa(F, forca=1.):
+    """Tira o serrilhado dos brilhos: média curta ao longo da borda (nunca através dela), só onde a borda é forte e reta."""
+    l = cv2.GaussianBlur(F.mean(-1), (0, 0), .9); gx, gy = cv2.Sobel(l, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(l, cv2.CV_32F, 0, 1, ksize=3); a, b, c = (cv2.GaussianBlur(q, (0, 0), 2.2) for q in (gx * gx, gx * gy, gy * gy)); th = .5 * np.arctan2(2 * b, a - c)
+    k = np.clip((np.sqrt(a + c) - .05) / .25, 0, 1) * (np.sqrt((a - c) ** 2 + 4 * b * b) / (a + c + 1e-6)) ** 3 * (1.5 * forca); dx, dy = (-np.sin(th) * k).astype(np.float32), (np.cos(th) * k).astype(np.float32); o = F * np.float32(.22)
+    for i, w in ((1, .18), (2, .13), (3, .08)):
+        for s in (-i, i): o += cv2.remap(F, XX.astype(np.float32) + dx * s, YY.astype(np.float32) + dy * s, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * np.float32(w)
+    return o
 # ------------------------------------------------ planos
 def close(nome, t, t0, t1, i):
     ex, gl, z0, z1, c = CL[nome]; k = (t - t0) * FPS * VEL.get(nome, 1); m = pega(nome, k).copy(); h, w = m.shape[:2]; z = (z0 + (z1 - z0) * (t - t0) / (t1 - t0)) * W / w; x, y = c[0] * w, c[1] * h; m = np.maximum(cv2.warpAffine(m, np.float32([[z, 0, c[0] * W - x * z], [0, z, c[1] * H - y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), 0)
     if gl: l = cv2.GaussianBlur(m.max(-1), (0, 0), 2.); m = m * (1 + gl * sua(np.clip((l - .22) / .5, 0, 1)))[..., None].astype(np.float32)
-    F = revela(brilho(m * np.float32(2 ** ex)).astype(np.float32)); return filme_cor(F, i, vin=.30)
+    F = alisa(revela(brilho(m * np.float32(2 ** ex)).astype(np.float32))); return filme_cor(F, i, vin=.30)
 @functools.lru_cache(8)
 def curva_voo(t0): from scipy.interpolate import PchipInterpolator as P; q = next(p[3] for p in PLANOS if p[0] == t0); return P([t0 + a * B for a, _ in q], [b for _, b in q])
 def drone(t, t0, t1, i): c = curva_voo(t0); return voo_em(float(c(t)), float(c(t, 1)) / FPS, i)

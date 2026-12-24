@@ -11,8 +11,12 @@ A 24 quadros por segundo e 104 bpm (compasso de 2,308 s, compasso 0 em 9,40 s), 
 Passos:
 A. Os 686 quadros do voo já estão prontos em `$S/galpao/h`.
 B. `$S/galpao/det.sh` (closes do Opala, `galpao/detalhe.py`) e `$S/galpao/pec.sh` (peças, `galpao/pecas.py`) gravam EXR em `$S/galpao/det/q/<plano>`. Os prontos são pulados: se pararem, basta rodar de novo.
-C. `galpao/filme_premium.py` monta (quadro que faltar é interpolado dos vizinhos) e `galpao/som_premium.py` mixa.
-D. Conferir folha de quadros, volume e duração; gerar 1080p e WhatsApp (menor que 16 MB) em `07_IDENTIDADE_DIGITAL/VIDEO/`; atualizar `CREDITOS_E_USO.md`; refazer os quadros do roteiro (passo 8 abaixo); commit, push e envio com SendUserFile; atualizar o texto do PR 1; apagar o agendamento "Continuar vídeos MECATEC".
+C. `$S/galpao/est.sh` monta os trechos que não dependem dos closes (partes de 1 s em `$S/galpao/premium_h.mkv.partes`). Depois dos closes: `galpao/filme_premium.py h $S filme $S/galpao/premium_h.mkv` monta o resto e junta tudo. `galpao/filme_premium.py h $S faltam` mostra quantos quadros de cada close estão prontos. Se um close ganhar quadros novos, apague as partes dele antes de montar de novo.
+   * Precisam de todos os quadros: grade, capo, turbo, engrenagens, freio (reflexo rápido ou peça girando).
+   * Nos outros, um quadro sim, um não já basta: o do meio sai por interpolação de movimento.
+D. Som: `galpao/som_premium.py $S/motor/ronco_final.wav $S/audio/ronco_opala.wav $S/audio/The_Complex.mp3 $S/galpao/som_premium.wav` (já gravado).
+E. `galpao/finaliza_premium.sh h $S $S/venv/bin/python` gera capa, 1080p e WhatsApp em `07_IDENTIDADE_DIGITAL/VIDEO/`.
+F. Conferir folha de quadros, volume, duração (50,94 s) e tamanho (WhatsApp menor que 16 MB). Refazer quadros e roteiro (passo 8 abaixo), commit, push, envio com SendUserFile, texto do PR 1 e apagar o agendamento "Continuar vídeos MECATEC".
 
 ## Como o voo foi feito
 
@@ -28,7 +32,7 @@ Ordem dos passos (S = pasta de rascunho da sessão):
 5. `galpao/som_galpao.py $S/audio/ronco_opala.wav $S/audio/The_Complex.mp3 $S/galpao/som.wav` (ronco: `video/seis.py` seguido de `video/ronco.py`).
 6. `galpao/finaliza_galpao.sh h $S/galpao/h $S/galpao/som.wav $S/venv/bin/python $S/galpao` faz acabamento, capa, vídeo final e versão de WhatsApp. O acabamento guarda partes de 1 s em `$S/galpao/galpao_h.mkv.partes` e reaproveita as que já existem; se algum quadro for refeito, apague a parte correspondente. Para uma prévia, `filme_galpao.py h <pasta> filme <saida.mkv> <até o quadro>`.
 7. Versão vertical: os mesmos comandos do passo 4 com `vertical` e a pasta `$S/galpao/v`, e o passo 6 com `v`. Em `$S/galpao` há duas filas prontas, `tudo.sh` (horizontal) e `tudo_v.sh` (vertical, começa quando a primeira termina); basta rodar de novo para retomar.
-8. `07_roteiro_video.py quadros $S/galpao/h` e `07_roteiro_video.py` refazem os quadros avulsos e o roteiro de filmagem.
+8. `07_roteiro_video.py quadros $S` e `07_roteiro_video.py` refazem os quadros avulsos (voo e closes) e o roteiro de filmagem.
 9. Conferir folha de quadros e volume, atualizar `CREDITOS_E_USO.md`, enviar com SendUserFile, commit e push.
 10. Apagar o agendamento "Continuar vídeos MECATEC" e avisar o usuário.
 
