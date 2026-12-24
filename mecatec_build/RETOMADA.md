@@ -16,6 +16,7 @@ C. `$S/galpao/vigia.py` (log `vigia.log`) monta sozinho cada parte de 1 s em `$S
    * Nos outros, um quadro sim, um não já basta: o do meio sai por interpolação de movimento.
 D. Som: `galpao/som_premium.py $S/motor/ronco_final.wav $S/audio/ronco_opala.wav $S/audio/The_Complex.mp3 $S/galpao/som_premium.wav` (já gravado).
 E. `galpao/finaliza_premium.sh h $S $S/venv/bin/python` gera capa, 1080p e WhatsApp em `07_IDENTIDADE_DIGITAL/VIDEO/`.
+   * `$S/galpao/fecha.sh` (log `fecha.log`) faz C e E sozinho quando o vigia termina e imprime `FIM_FECHA`. Se tiver parado, rode `vigia.py` e `fecha.sh` de novo.
 F. Conferir folha de quadros, volume, duração (50,94 s) e tamanho (WhatsApp menor que 16 MB). Refazer quadros e roteiro (passo 8 abaixo), commit, push, envio com SendUserFile, texto do PR 1 e apagar o agendamento "Continuar vídeos MECATEC".
 
 ## Como o voo foi feito

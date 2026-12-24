@@ -44,9 +44,12 @@ def pega(nome, k):
     pa, pc = (1 - w) * (leva(ca, xa, ya, L) + .02), w * (leva(cc, xc, yc, L) + .02); M = (leva(A, xa, ya) * pa[..., None] + leva(C, xc, yc) * pc[..., None]) / (pa + pc)[..., None]; r = np.clip((pa / (1 - w) + pc / w) - .04, 0, 1)[..., None]
     return np.maximum(M * r + (A * (1 - w) + C * w) * (1 - r), 0)      # onde o movimento não é confiável, fusão simples em vez de contorno torto
 # ------------------------------------------------ cor
-def brilho(m, corta=1., fino=.08, largo=.07, risco=.10):
+def brilho(m, corta=1., fino=.08, largo=.07, risco=.10, centro=False):
     q = cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(q - corta, 0, 14); g = fino * cv2.GaussianBlur(hi, (0, 0), 5) + largo * cv2.GaussianBlur(hi, (0, 0), 24)
-    if risco: g += risco * cv2.GaussianBlur(hi, (0, 0), sigmaX=64, sigmaY=.9) * np.float32([1, .78, .50])
+    if risco and centro:      # rastro de lente anamórfica: nasce só da linha central de cada lâmpada, com queda suave para cima e para baixo
+        v = cv2.GaussianBlur(hi.max(-1), (0, 0), sigmaX=1.5, sigmaY=4); w = (v / (cv2.dilate(v, np.ones((71, 1), np.uint8)) + 1e-4)) ** 9; s = hi * w[..., None].astype(np.float32)
+        for sx, sy, k in ((95, 1.0, 1.5), (40, 4.5, 1.7)): g += risco * np.float32(k) * cv2.GaussianBlur(s, (0, 0), sigmaX=sx, sigmaY=sy) * np.float32([1, .78, .50])
+    elif risco: g += risco * cv2.GaussianBlur(hi, (0, 0), sigmaX=64, sigmaY=.9) * np.float32([1, .78, .50])
     return m + cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)
 def filme_cor(F, i, contraste=.055, sat=1.06, vin=.34, nit=.35, grao=.010):
     """Curva, tom frio discreto na sombra e quente na luz, vinheta, nitidez e grão."""
@@ -69,7 +72,8 @@ def alisa(F, forca=1.):
 def close(nome, t, t0, t1, i):
     ex, gl, z0, z1, c = CL[nome]; k = (t - t0) * FPS * VEL.get(nome, 1); m = pega(nome, k).copy(); h, w = m.shape[:2]; z = (z0 + (z1 - z0) * (t - t0) / (t1 - t0)) * W / w; x, y = c[0] * w, c[1] * h; m = np.maximum(cv2.warpAffine(m, np.float32([[z, 0, c[0] * W - x * z], [0, z, c[1] * H - y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), 0)
     if gl: l = cv2.GaussianBlur(m.max(-1), (0, 0), 2.); m = m * (1 + gl * sua(np.clip((l - .22) / .5, 0, 1)))[..., None].astype(np.float32)
-    F = alisa(revela(brilho(m * np.float32(2 ** ex)).astype(np.float32))); return filme_cor(F, i, vin=.30)
+    if nome == 'frente': m = m * (1 - .92 * sua(np.clip((YY / H - .690) / .095, 0, 1)) * (1 - .75 * sua(np.clip((np.abs(XX / W - .5) - .29) / .21, 0, 1))))[..., None].astype(np.float32)      # a saia some na sombra, abaixo do para-choque
+    F = alisa(revela(brilho(m * np.float32(2 ** ex), centro=True).astype(np.float32))); return filme_cor(F, i, vin=.30)
 @functools.lru_cache(8)
 def curva_voo(t0): from scipy.interpolate import PchipInterpolator as P; q = next(p[3] for p in PLANOS if p[0] == t0); return P([t0 + a * B for a, _ in q], [b for _, b in q])
 def drone(t, t0, t1, i): c = curva_voo(t0); return voo_em(float(c(t)), float(c(t, 1)) / FPS, i)
