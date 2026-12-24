@@ -5,7 +5,7 @@ set -e; W=$1; A=$(cd "$(dirname "$0")" && pwd); D=$A/../../MECATEC_PREMIUM/08_OR
 printf "file '%s'\n" $W/ab/a?.mkv > $W/l1.txt; printf "file '%s'\n" $W/tr/t_*.mkv > $W/l2.txt; printf "file '%s'\n" $W/ab/f?.mkv > $W/l3.txt
 python3 - $W <<'P'
 import json, sys; W = sys.argv[1]; e = json.load(open(W + '/eventos.json')); ini = [0] + [round(8400 + p['t']) for p in e['passos']] + [8400 + round(3251 / 30 * 1000)]; nomes = ['Abertura'] + [f"{p['n']}. {p['titulo']}" for p in e['passos']] + ['Assinatura']; fim = ini[1:] + [121500]
-open(W + '/cap.txt', 'w').write(';FFMETADATA1\ntitle=MECATEC: como usar o aplicativo de orçamentos\ncomment=Telas reais do aplicativo, com dados de exemplo. Narração com voz sintética (Kokoro 82M, Apache 2.0). Trilha: The Complex, Kevin MacLeod (incompetech.com), CC BY 4.0.\n' + ''.join(f'[CHAPTER]\nTIMEBASE=1/1000\nSTART={a}\nEND={b}\ntitle={n}\n' for a, b, n in zip(ini, fim, nomes)))
+open(W + '/cap.txt', 'w').write(';FFMETADATA1\ntitle=MECATEC: como usar o aplicativo de orçamentos\ncomment=Telas reais do aplicativo publicado, com cliente, veículo e preços de exemplo. Narração com voz sintética (Kokoro 82M, Apache 2.0). Trilha: The Complex, Kevin MacLeod (incompetech.com), CC BY 4.0.\n' + ''.join(f'[CHAPTER]\nTIMEBASE=1/1000\nSTART={a}\nEND={b}\ntitle={n}\n' for a, b, n in zip(ini, fim, nomes)))
 P
 ENT=(-f concat -safe 0 -i $W/l1.txt -f concat -safe 0 -i $W/l2.txt -f concat -safe 0 -i $W/l3.txt -i $W/som.wav -i $W/cap.txt); COR=(-color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv)
 JUNTA="[1:v]trim=end_frame=$NT,setpts=PTS-STARTPTS,fade=t=out:start_frame=$((NT-11)):nb_frames=11[m];[0:v][m][2:v]concat=n=3:v=1:a=0"

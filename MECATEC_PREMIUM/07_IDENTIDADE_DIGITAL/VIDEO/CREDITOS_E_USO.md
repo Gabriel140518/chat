@@ -53,8 +53,9 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 
 ## Vídeo "como usar o aplicativo" (em `08_ORCAMENTOS/VIDEO_COMO_USAR`)
 
-- Imagens: telas reais do aplicativo de orçamentos, gravadas em um iPhone simulado no computador. Safari, folha de compartilhamento, calendário e conversa são desenhos neutros feitos para o vídeo; no aparelho, a aparência muda conforme a versão do iOS.
-- Dados: todos de exemplo (empresa, CNPJ zerado, cliente, placa, telefone, preços). Nenhum dado real aparece.
+- Imagens: telas reais do aplicativo publicado em https://gabriel140518.github.io/chat/, gravadas em um iPhone simulado no computador. Barra do Safari, tela inicial, folha de compartilhamento, conversa e aviso de mensagem são desenhos neutros feitos para o vídeo; no aparelho, a aparência muda conforme a versão do iOS.
+- Dados: nome empresarial, CNPJ, endereço e telefone da oficina são os verdadeiros, que o aplicativo já traz e que saem em todo orçamento. Cliente, telefone do cliente, placa, preços, margem, pagamento e garantia são de exemplo.
+- Um ajuste em relação ao aplicativo: a frase do rodapé do orçamento aparece com dois-pontos. A que vem de fábrica usa travessão e pode ser trocada em Configurações, Padrões do orçamento, Frase institucional.
 - Narração: voz sintética. Modelo Kokoro 82M (licença Apache 2.0), voz pf_dora. Não é a gravação de uma pessoa.
 - Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 - Ronco da abertura: o mesmo V8 simulado do vídeo da marca. Toques e avisos são sintetizados.

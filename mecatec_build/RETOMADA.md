@@ -6,18 +6,20 @@ Pedido: "faz a versão vertical com esse mesmo final" (9:16, para Status e Reels
 * Voo com enquadramento próprio (`voo.py`, trajetória `CHV`, já conferida até o quadro 400): `$S/galpao/voo_v.sh` grava em `$S/galpao/v`, quadros prontos são pulados, termina com `FIM_VOO_V` em `voo_v.log`. Quadros pares no geral; todos entre 150 e 240.
 * Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`, conferidos por prévia). `$S/galpao/det_v.sh` (log `det_v2.log`) grava em `$S/galpao/det/qv`, primeiro os pares, depois os ímpares; termina com `FIM_DET_V`. Prontos são pulados.
 * Montagem: `filme_premium.py v $S ...` já adaptado (mãos em pé em `maos.py`, reflexo do piso na frente do Opala). `$S/galpao/partes_v.sh` monta o que não depende de render: abertura, primeiro voo, mãos e assinatura, em `$S/galpao/premium_v.mkv.partes` (partes de 24 quadros).
-* Depois de `FIM_DET_V` e `FIM_VOO_V`: `filme_premium.py v $S filme $S/galpao/premium_v.mkv` (a parte 21, se foi montada antes dos ímpares do voo, deve ser apagada antes), `finaliza_premium.sh v $S $S/venv/bin/python`. O som é o mesmo da horizontal (`$S/galpao/som_premium.wav`).
-* No fim: conferir, enviar com SendUserFile, commit, push, `CREDITOS_E_USO.md`, texto do PR 1 e desativar o agendamento "Continuar vídeos MECATEC".
+* `$S/galpao/fecha_v.sh` (log `fecha_v.log`) espera `FIM_DET_V` e `FIM_VOO_V`, monta o filme (`filme_premium.py v $S filme $S/galpao/premium_v.mkv`) e grava as versões de entrega (`finaliza_premium.sh v $S $S/venv/bin/python`); termina com `FIM_FECHA_V`. Parte montada antes de o quadro definitivo existir deve ser apagada antes. O som é o mesmo da horizontal (`$S/galpao/som_premium.wav`).
+* No fim: conferir, enviar com SendUserFile, rodar `$S/galpao/docs_v.py` (créditos e corpo do PR 1), commit, push e desativar o agendamento "Continuar vídeos MECATEC".
 
-## Vídeo "como usar o aplicativo" (pedido de 24/12, 16:10 UTC): entregue em 24/12, 16:58 UTC
+## Vídeo "como usar o aplicativo" (pedido de 24/12, 16:10 UTC): refeito sobre o aplicativo publicado, entregue em 24/12, 17:59 UTC
 
-Em `MECATEC_PREMIUM/08_ORCAMENTOS/VIDEO_COMO_USAR`. Vertical, 121,5 s, 9 passos, narração com voz sintética. Tudo em `mecatec_build/tutorial`:
-1. `falas.py <modelo Kokoro> <pasta> <parte> <de>` gera a narração e `falas.py junta <pasta>` grava as durações (sherpa-onnx 1.13.8; a versão 2 não faz a fonética do português).
-2. `captura.js <pasta das falas> ensaio <eventos.json>` roda o roteiro (`roteiro.js`) sobre o aplicativo real e anota os sons; `captura.js ... trecho <a> <b> <arquivo>` grava os quadros (3.258; a montagem usa 3.251). `folha` e `quadro` servem de prévia.
-3. `abertura.py <pasta do vídeo da marca> abre|fim <a> <b> <arquivo>` grava abertura (252 quadros) e assinatura (142).
-4. `som.py` faz a mixagem: a assinatura cai no compasso 49, onde entra o final da música.
-5. `finaliza.sh <pasta>` junta tudo e grava 1080x1920 e a versão de WhatsApp.
-Junto com o vídeo, o aplicativo ganhou uma faixa escura fixa sob a barra de status do iPhone (o texto rolava por cima do relógio). 30 de 30 verificações aprovadas.
+A primeira versão (16:58 UTC) mostrava o protótipo do pacote. O aplicativo que se usa é o do ramo principal (pasta `mecatec/`, no ar em https://gabriel140518.github.io/chat/), feito em outra sessão: não alterar nada dele. O vídeo foi refeito com ele e substitui o anterior em `MECATEC_PREMIUM/08_ORCAMENTOS/VIDEO_COMO_USAR`. Vertical, 121,5 s, 9 passos, narração com voz sintética. Tudo em `mecatec_build/tutorial`:
+1. Compilar o aplicativo: extrair `mecatec/` do ramo principal para fora do repositório, `npm ci`, `npm run build`. A pasta `dist` gerada entra na variável `APP`.
+2. `falas.py <modelo Kokoro> <pasta> <parte> <de>` gera a narração e `falas.py junta <pasta>` grava as durações (sherpa-onnx 1.13.8; a versão 2 não faz a fonética do português).
+3. `APP=<dist> captura.js <pasta das falas> ensaio <eventos.json>` roda o roteiro (`roteiro.js`) sobre o aplicativo real e anota os sons; `folha` e `quadros` servem de prévia; `trecho <a> <b> <arquivo>` grava. São 3.251 quadros exatos: se o roteiro passar disso, o ensaio acusa.
+   * O relógio, os temporizadores e as animações seguem o número do quadro. Antes de fotografar, a cena espera o aplicativo gravar no banco, redesenhar e carregar as imagens (`quieto` em `cena.js`).
+   * O contorno de foco do teclado fica oculto (com o dedo ele não aparece) e a frase do rodapé troca o travessão por dois-pontos (`fraseSemTravessao`).
+4. `abertura.py <pasta do vídeo da marca> abre|fim <a> <b> <arquivo>` grava abertura (252 quadros) e assinatura (142).
+5. `som.py` faz a mixagem: a assinatura cai no compasso 49, onde entra o final da música.
+6. `finaliza.sh <pasta>` junta tudo e grava 1080x1920 e a versão de WhatsApp.
 
 ## Vídeo do galpão v3 (pedido de 24/12, 13:14 UTC): entregue em 24/12, 14:14 UTC
 

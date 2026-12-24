@@ -32,12 +32,12 @@ PNG e JPG são imagens, não vetores. Para plotagem, bordado, corte ou gravaçã
 * **Fachada e placas:** `05_FACHADA/VETORES_PRODUCAO` e as pranchas.
 * **Brindes:** a pasta do item em `04_BRINDES/ARTES_PRODUCAO`.
 * **Redes sociais:** `07_IDENTIDADE_DIGITAL`.
-* **Quem vai usar o aplicativo de orçamentos:** `08_ORCAMENTOS/VIDEO_COMO_USAR` (vídeo de 2 minutos) e `COMO_INSTALAR_NO_IPHONE.txt`.
+* **Quem vai usar o aplicativo de orçamentos:** o aplicativo está em https://gabriel140518.github.io/chat/. Envie o vídeo de 2 minutos de `08_ORCAMENTOS/VIDEO_COMO_USAR` e o guia `COMO_INSTALAR_NO_IPHONE.txt`. A pasta `APLICATIVO` guarda o protótipo anterior, só como referência.
 
 ## O que falta validar antes de produzir
 
-1. **Telefone:** o número informado, 339999422127, tem 12 dígitos. Celular brasileiro com DDD tem 11. As peças mantêm os dígitos informados; confirme antes de imprimir.
-2. **Dados fiscais:** CNPJ, razão social e endereço estão como campos para preencher. Nada foi inventado.
+1. **Telefone:** o número informado, 339999422127, tem 12 dígitos. Celular brasileiro com DDD tem 11. As peças mantêm os dígitos informados. O aplicativo publicado usa (33) 99942-2127; confirme qual vale antes de imprimir.
+2. **Dados fiscais:** CNPJ, razão social e endereço estão como campos para preencher. Nada foi inventado. O aplicativo publicado já traz esses dados, lidos do CCMEI; falta a autorização para usá-los também nas peças.
 3. **Cores:** as referências CMYK, Pantone e RAL são aproximações calculadas. Confira em catálogo físico e peça prova impressa.
 4. **Fachada e totem:** as medidas são de projeto, sem levantamento do imóvel. O totem de 4,2 m exige responsável técnico (ART ou RRT) e consulta à prefeitura.
 5. **Nome:** não foi feita busca de anterioridade no INPI. Recomenda-se pesquisar as classes 37 (reparação) e 35 (comércio) antes de investir na fachada.
