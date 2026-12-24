@@ -74,6 +74,7 @@ PL = dict(
     capo=(30, 40, 4., lambda u: mis((-.58, -1.10, 1.26), (-.42, -.95, 1.32), sua(u)), lambda u: mis((.10, 1.05, .90), (.08, 1.35, .92), sua(u)), lambda u: [((0, -1.6 + 6.0 * u, 2.7), (0, -.4 + 3.4 * u, .9), 4.2, .26, 105, (1, 1, 1)), ((2.8, 3.5, 2.3), (0, 1.5, .9), .3, 5, 60, QUENTE)], lambda u: .15),
     tras=(30, 85, 3.2, lambda u: mis((1.62, 6.10, .86), (1.42, 6.22, .83), sua(u)), lambda u: (.40, 4.62, .715), lambda u: [((3.4 - 5.2 * u, 6.2, 2.1), (.6, 4.6, .8), .30, 2.6, 34, FRIO), ((-2.6, 3.6, 2.6), (0, 4.4, .9), .3, 3, 45, QUENTE)], lambda u: 0.))
 EXTRA = dict(farol=9, tras=9)     # quadros além do fim do movimento: a câmera já parou e a luz segue
+USA = dict(farol=37, grade=15, roda=15, perfil=47, tras=38, frente=57, capo=17)     # quadros que a montagem usa
 def prepara_plano(nome):
     [D.objects.remove(o) for o in list(D.objects) if o.type in ('LIGHT', 'CAMERA')]; n, mm, f, cam, alvo, luz, far = PL[nome]; ls = [area(*q[:2], q[2], q[3], q[4], q[5]) for q in luz(0)]; co = camera(cam(0), alvo(0), mm, f or None); fx = [spot((s * .604, -.10, .688), (s * .50, -3.2, 0), 0, 62, .9, .05) for s in (-1, 1)] if nome in ('frente', 'farol') else []
     def passo(u):
@@ -90,7 +91,7 @@ if __name__ == '__main__':
     pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); lista = [int(x) for x in A_[4].split(',')]; ini, passo_q = lista[0], int(A_[5]); sc = monta(); leve(sc, spp)
     for nome in A_[6:] or PL:
         n, passo = prepara_plano(nome); (pasta / nome).mkdir(parents=True, exist_ok=True)
-        for i in (lista if passo_q == 0 else range(ini, n + EXTRA.get(nome, 0), passo_q)):
+        for i in (lista if passo_q == 0 else range(ini, min(n + EXTRA.get(nome, 0), USA[nome]), passo_q)):
             arq = pasta / nome / f'{i:04d}.exr'
             if arq.exists(): continue
             passo(i / (n - 1)); grava(sc, arq, w, h)

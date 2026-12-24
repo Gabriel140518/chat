@@ -49,7 +49,7 @@ if __name__ == '__main__':
     import detalhe_util as U
     pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); ini, salto = int(A_[4]), int(A_[5])
     for nome in A_[6:] or PL:
-        n = PL[nome][1]; falta = [i for i in range(ini, n, salto) if not (pasta / nome / f'{i:04d}.exr').exists()]
+        n = PL[nome][1]; falta = [i for i in range(ini, 29 if n > 20 else 15, salto) if not (pasta / nome / f'{i:04d}.exr').exists()]
         if not falta: continue
         _, passo = prepara_plano(nome); (pasta / nome).mkdir(parents=True, exist_ok=True); U.leve(bpy.context.scene, spp); bpy.context.scene.cycles.use_light_tree = False
         for i in falta: passo(i / (n - 1)); U.grava(bpy.context.scene, pasta / nome / f'{i:04d}.exr', w, h)
