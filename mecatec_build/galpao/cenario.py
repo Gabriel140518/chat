@@ -8,7 +8,10 @@ def Q(m, o, u, v, esp=.5, uv=None):
     """Retângulo subdividido, com vértices próprios. uv: ((u0,v0),(u1,v1)) ou metros."""
     o, u, v = A3(*o), A3(*u), A3(*v); lu, lv = np.linalg.norm(u), np.linalg.norm(v); nu, nv = max(1, round(lu / esp)), max(1, round(lv / esp)); a, b = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)); a, b = a.ravel(), b.ravel(); P = o + a[:, None] * u + b[:, None] * v
     U = np.stack([a * lu, b * lv], 1) + RN.uniform(0, 9, 2) if uv is None else np.stack([uv[0][0] + a * (uv[1][0] - uv[0][0]), uv[0][1] + b * (uv[1][1] - uv[0][1])], 1); i = (np.arange(nv)[:, None] * (nu + 1) + np.arange(nu)).ravel(); poe(m, P, np.stack([i, i + 1, i + nu + 2, i + nu + 1], 1), U)
+MTX = None
 def poe(m, P, F, U=None):
+    P = np.asarray(P, float)
+    if MTX is not None: M = np.array(MTX); P = P @ M[:3, :3].T + M[:3, 3]
     g = ACC.setdefault(m, [[], [], [], 0]); g[0].append(np.asarray(P, float)); g[1].append(np.asarray(F) + g[3]); g[2].append(np.zeros((len(P), 2)) if U is None else U); g[3] += len(P)
 def bloco(m, a, b, esp=.5, faces='xXyYzZ'):
     (x0, y0, z0), (x1, y1, z1) = a, b; dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
