@@ -1,0 +1,96 @@
+"""Closes do Opala em estúdio escuro, com luzes em separado (a montagem anima a varredura de luz e o acender dos faróis).
+uso: python detalhe.py <pasta> <largura> <altura> <amostras> <quadro inicial> <passo> [plano ...]     quadros prontos são pulados; passo 0 aceita lista de quadros separada por vírgula"""
+import sys, os; from pathlib import Path; A_ = sys.argv[1:]; sys.argv = sys.argv[:1]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / '3d')]
+import carros, cenario as G, modelos, reflexo; from modelos import *
+FINO = 3
+def fino():
+    """Mesma modelagem, com desenho das vistas e malhas mais densos."""
+    carros.ART = Path(os.environ.get('ARTE_D', str(carros.ART) + '_d')); carros.ART.mkdir(exist_ok=True); a0 = carros.Arte.__init__
+    def ini(s, x0, x1, z0, z1, ppm=380, esp=False): a0(s, x0, x1, z0, z1, ppm * FINO, esp)
+    carros.Arte.__init__ = ini; t0 = carros.torno_p; carros.torno_p = lambda m, p, M, seg=48: t0(m, p, M, seg * 3); modelos.torno_p = carros.torno_p
+def recorta(m, arq, img):
+    """Abre um vão na pintura: onde a imagem é branca, a chapa fica transparente."""
+    nt = m.node_tree; o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); s = o.inputs['Surface'].links[0].from_socket; q = nt.nodes.new('ShaderNodeTexImage'); q.image = D.images.load(str(img)); q.image.colorspace_settings.name = 'Non-Color'; q.extension = 'EXTEND'; x = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); nt.links.new(q.outputs[0], x.inputs[0]); nt.links.new(s, x.inputs[1]); nt.links.new(tr.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], o.inputs['Surface'])
+def vidro(nome, canelado=0.):
+    m = mat(nome, '#FFFFFF', .0, 0, trans=1., ior=1.5)
+    if canelado:
+        tc = no(m, 'ShaderNodeTexCoord'); w = no(m, 'ShaderNodeTexWave', wave_type='BANDS', bands_direction='X', wave_profile='SIN'); w.inputs['Scale'].default_value = canelado; w.inputs['Distortion'].default_value = 0; lig(m, tc.outputs['Object'], w.inputs['Vector']); b = no(m, 'ShaderNodeBump'); b.inputs['Strength'].default_value = .9; b.inputs['Distance'].default_value = .0016; lig(m, w.outputs['Fac'], b.inputs['Height']); lig(m, b.outputs[0], bsdf(m).inputs['Normal'])
+    return m
+def frente3d(m):
+    """Grade, moldura, emblema SS e faróis em relevo, no lugar do desenho plano."""
+    from g_fotos import sh, SB, PT, UU; import mtc
+    cr, pr, fo, pl = mat('cr3', '#ECEEF1', .05, 1), escovado('pr3', '#C9CDD2', .20, (1, 60, 60), .03), mat('fo3', '#060607', .7), ruido(mat('pl3', '#0D0E10', .38), 900, .12, .0006); ve = mat('ve3', '#A80D12', .16, 0, coat=1); g0 = set(D.objects); R_ = lambda x0, z0, x1, z1, r: SB(x0 + r, z0 + r, x1 - r, z1 - r).buffer(r, 16)
+    ext, vao = R_(-.782, .568, .782, .807, .035), R_(-.766, .584, .766, .791, .022); sh(ext.difference(vao), 'moldura', cr, .034, .0055, -.006); sh(R_(-.775, .575, .775, .80, .03), 'fundo3', fo, .004, 0, -.060); sh(vao.buffer(.004).difference(vao), 'parede3', fo, .062, 0, -.058)
+    [sh(SB(-.448, z - .0036, .448, z + .0036).buffer(.0004), 'barra3', pr, .018, .0026, -.012) for z in np_.arange(.606, .785, .0212)]; sh(SB(-.013, .584, .013, .791), 'meio3', pl, .024, .002, -.012)
+    for s in (-1, 1):
+        cx = s * .604; ch = R_(min(s * .452, s * .764), .586, max(s * .452, s * .764), .789, .012); sh(ch.difference(PT(cx, .688).buffer(.0925, 64)), 'casa3', pl, .014, .003, -.012); sh(ch.buffer(-.012).difference(ch.buffer(-.0145)), 'filete3', pr, .002, .0006, .0025)
+        ant = set(D.objects); rr = .0865; torno('aro3', arred([(rr, -.02), (rr, .026), (.0905, .0345), (.0985, .028), (.1025, .010), (.1025, -.012)], [0, .003, .005, .008, .010, 0]), cr, 256); pa = lambda r: -.058 + (r / rr) ** 2 * .066
+        torno('refl3', [(r, pa(r)) for r in np_.linspace(.0125, rr, 40)], m['refl3'], 256); so = lambda r: .017 + .0145 * (1 - (r / rr) ** 2); rs = np_.linspace(0, rr - .0004, 36); q = torno('lente3', [(r, so(r)) for r in rs] + [(r, so(r) - .0042) for r in rs[::-1]], vidro('liso3'), 256); q.data.materials.append(vidro('canelado3', 24.)); [setattr(f, 'material_index', 1) for f in q.data.polygons if f.normal.z < -.2]
+        torno('lamp3', arred([(0, -.012), (.0062, -.012), (.0068, -.040), (.0125, -.044), (.0125, -.060), (0, -.060)], [0, .004, .001, .001, 0, 0]), m['lamp3'], 48); torno('capa3', arred([(0, -.006), (.0095, -.006), (.0095, -.013), (.0085, -.013)], [0, .002, .001, 0]), cr, 48)
+        e = add(D.objects.new('eixo3', None)); [setattr(o, 'parent', e) for o in D.objects if o not in ant and o is not e and o.parent is None]; e.location = (cx, .688, -.002)
+    f = mtc.texto('SS', 'Sora-700', 1., .02); b = f.caixa(); k = .064 / (b[3] - b[1]); [setattr(forma3d(f.mover(-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2), n, mm, pf, bv, k * es).location, 'xyz', (.245, .690, zz)) for n, mm, pf, bv, es, zz in (('ss3', cr, .012, .0016, 1., .010), ('ssv', ve, .003, .0008, .985, .0165))]
+    pai = add(D.objects.new('frente3', None)); [setattr(o, 'parent', pai) for o in D.objects if o not in g0 and o is not pai and o.parent is None]; pai.rotation_euler = (math.pi / 2, 0, 0); pai.location = (0, -.006, 0); return pai
+def monta():
+    arq = carros.ART.parent / 'cena' / 'opala_estudio.blend'
+    if not arq.exists(): constroi(); bpy.ops.wm.save_as_mainfile(filepath=str(arq))
+    bpy.ops.wm.open_mainfile(filepath=str(arq)); return bpy.context.scene
+def constroi():
+    global np_; np_ = carros.np; sc = limpar(); fino(); m = materiais(); prepara(m); m.update(K_.M_); m['branca'] = mat('branca', '#E8E8E8', .1); c = modelos.opala(); c['ns'] = (3, 2, 30, 44, 8, 60, 34); c['abf'] = .006; c['passo'] = .008; carros.MALHA_RODA = (720, 110); RA = c['Ra'] + .001; c['Ra'] = RA - .030
+    ex = c['extra']; t0 = carros.torno_p; guarda = lambda mm, p, M, seg=48: None if M.translation.y < .5 and mm in ('cromo', 'lente', 'refl') and p[0][1] >= .08 else t0(mm, p, M, seg)
+    def extra(*a): modelos.torno_p = guarda; ex(*a); modelos.torno_p = t0
+    c['extra'] = extra; cria('opala', c, '#B8935A', .75, poeira=0.); fecha(m); [reflexo.suaviza(o, 320) for o in D.objects if o.type == 'MESH' and any(q and q.name.startswith('opala_') for q in o.data.materials)]
+    a = carros.Arte(-.90, .90, .10, 1.0, esp=True); [q.set_source_rgb(0, 0, 0) or q.paint() for q in a.C]; a.f(sim([(.775, .575), (.775, .80)]), 'branca', .03, cor=(1, 1, 1)); a.S[0].write_to_png(str(carros.ART / 'furo.png')); [recorta(q, None, carros.ART / 'furo.png') for q in D.materials if q.name.startswith('opala_frente')]
+    # caixas de roda: contorno exato por recorte na pintura, com aba interna
+    for n in ('lado', 'lado2'):
+        a = carros.Arte(-.08, 4.70, .10, 1.42); [q.set_source_rgb(0, 0, 0) or q.paint() for q in a.C]; [a.f((ye, c['R'], RA), 'branca', cor=(1, 1, 1)) for ye in c['eixos']]; a.S[0].write_to_png(str(carros.ART / f'furo_{n}.png')); [recorta(q, None, carros.ART / f'furo_{n}.png') for q in D.materials if q.name.startswith(f'opala_{n}_')]
+    co = next(o for o in D.objects if o.name == 'opala'); bpy.context.view_layer.update(); aba = mat('aba3', '#0A0A0B', .45)
+    for ye in c['eixos']:
+        for l in (-1, 1):
+            V, k = [], 0
+            for a in np_.linspace(-.12, math.pi + .12, 97):
+                y, z = ye + RA * math.cos(a), c['R'] + RA * math.sin(a); ok, loc, _, _ = co.ray_cast(Vector((l * 1.6, y, z)), Vector((-l, 0, 0)))
+                if not ok: continue
+                V += [(loc.x + l * .0015, y, z), (loc.x + l * .0015, ye + (RA - .007) * math.cos(a), c['R'] + (RA - .007) * math.sin(a)), (loc.x - l * .05, ye + (RA - .007) * math.cos(a), c['R'] + (RA - .007) * math.sin(a))]; k += 1
+            malha('aba', V, [(3 * i + j, 3 * i + 3 + j, 3 * i + 4 + j, 3 * i + 1 + j) for i in range(k - 1) for j in (0, 1)], aba, True)
+    lv = D.materials['lverm']; bsdf(lv).inputs['Emission Color'].default_value = (1, .012, .010, 1); w = no(lv, 'ShaderNodeTexWave', wave_type='RINGS', rings_direction='X'); w.inputs['Scale'].default_value = 26; tc = no(lv, 'ShaderNodeTexCoord'); lig(lv, tc.outputs['Object'], w.inputs['Vector']); rf = mat('refl3', '#F4F5F6', .03, 1); la = mat('lamp3', '#FFF6E8', .2, 0); [bsdf(q).inputs['Emission Color'].__setattr__('default_value', (1, .80, .52, 1)) for q in (rf, la)]; m.update(refl3=rf, lamp3=la); frente3d(m)
+    ch = mat('chao', '#0B0C0E', .20); ruido(ch, 2.2, .10, .02, 6, rough=(.12, .34)); plano('chao', 40, 40, ch, (0, 2, 0)); return sc
+def acesos(liga):
+    """Lâmpadas dos faróis e lanternas."""
+    for n, v in (('lamp3', 260.), ('refl3', .42), ('lverm', 0.)): bsdf(D.materials[n]).inputs['Emission Strength'].default_value = v * liga
+sua = lambda x: x * x * (3 - 2 * x); lim = lambda x, a, b: min(max((x - a) / (b - a), 0.), 1.); mis = lambda a, b, u: tuple(p + (q - p) * u for p, q in zip(a, b))
+FPS = 24
+# cada plano: quadros, lente, abertura, câmera(u), alvo(u), luzes(u) -> lista de (posição, alvo, largura, altura, watts, cor), faróis(u)
+QUENTE = (1, .86, .70); FRIO = (.90, .95, 1)
+def liga(u, t0, dur):
+    """Farol que acende: pulso, falha, firma."""
+    d = (u - t0) * dur; return 0. if d < 0 else .55 if d < .05 else .12 if d < .10 else 1 - .25 * math.exp(-(d - .10) / .10)
+PL = dict(
+    perfil=(56, 45, 0, lambda u: mis((-7.4, 1.55, .74), (-7.4, 2.05, .80), sua(u)), lambda u: mis((0, 2.05, .66), (0, 2.38, .66), sua(u)), lambda u: [((3.4 - 6.4 * sua(lim(u, 0, .92)), 2.3, 3.0), (0, 2.3, .7), 7.5, .16, 260, (1, 1, 1)), ((4.5, 2.3, 2.3), (0, 2.3, .8), 8, .25, 50 * lim(u, .1, .5), QUENTE)], lambda u: 0.),
+    frente=(58, 62, 5.6, lambda u: mis((0, -4.75, .58), (0, -4.10, .62), sua(u)), lambda u: (0, 0, .665), lambda u: [((0, 1.6, 3.2), (0, .9, .9), 5.5, .20, 120 * lim(u, 0, .35), (1, 1, 1)), ((0, -5.6, 2.7), (0, 0, .7), 4.2, .30, 30 * liga(u, .50, 58 / FPS), (1, .93, .84)), ((-3.6, -.6, 1.6), (-.5, .2, .7), .22, 2.6, 34 * lim(u, .08, .4), FRIO), ((3.6, -.6, 1.6), (.5, .2, .7), .22, 2.6, 34 * lim(u, .08, .4), QUENTE)], lambda u: liga(u, .50, 58 / FPS)),
+    farol=(30, 85, 2.8, lambda u: mis((-1.26, -1.20, .80), (-1.08, -1.32, .77), sua(u)), lambda u: (-.50, -.02, .665), lambda u: [((-2.6 + 1.2 * u, -1.5, 2.0), (-.6, 0, .7), .22, 2.4, 26, FRIO), ((2.8, .8, 2.6), (0, .1, .8), .3, 3, 55, QUENTE)], lambda u: liga(u, .30, 30 / FPS)),
+    grade=(18, 85, 3.5, lambda u: mis((.92, -1.72, .62), (.74, -1.78, .60), sua(u)), lambda u: mis((.22, -.02, .66), (.16, -.02, .66), sua(u)), lambda u: [((-3.6 + 7.2 * u, -1.9, 1.9), (-1.2 + 2.4 * u, 0, .68), .42, 2.6, 130, (1, 1, 1)), ((-2.5, 1.2, 2.8), (0, .2, .8), .3, 3, 45, QUENTE)], lambda u: .10),
+    roda=(18, 85, 2.8, lambda u: mis((-2.55, -.10, .44), (-2.45, .18, .40), sua(u)), lambda u: (-.80, .82, .345), lambda u: [((-2.6, -2.6 + 6.0 * u, 1.9), (-.8, .8, .35), .35, 2.4, 95, (1, 1, 1)), ((-.6, 3.0, 2.6), (-.8, .9, .6), 2.5, .3, 40, QUENTE)], lambda u: 0.),
+    capo=(30, 40, 4., lambda u: mis((-.58, -1.10, 1.26), (-.42, -.95, 1.32), sua(u)), lambda u: mis((.10, 1.05, .90), (.08, 1.35, .92), sua(u)), lambda u: [((0, -1.6 + 6.0 * u, 2.7), (0, -.4 + 3.4 * u, .9), 4.2, .26, 105, (1, 1, 1)), ((2.8, 3.5, 2.3), (0, 1.5, .9), .3, 5, 60, QUENTE)], lambda u: .15),
+    tras=(30, 85, 3.2, lambda u: mis((1.62, 6.10, .86), (1.42, 6.22, .83), sua(u)), lambda u: (.40, 4.62, .715), lambda u: [((3.4 - 5.2 * u, 6.2, 2.1), (.6, 4.6, .8), .30, 2.6, 34, FRIO), ((-2.6, 3.6, 2.6), (0, 4.4, .9), .3, 3, 45, QUENTE)], lambda u: 0.))
+EXTRA = dict(farol=9, tras=9)     # quadros além do fim do movimento: a câmera já parou e a luz segue
+def prepara_plano(nome):
+    [D.objects.remove(o) for o in list(D.objects) if o.type in ('LIGHT', 'CAMERA')]; n, mm, f, cam, alvo, luz, far = PL[nome]; ls = [area(*q[:2], q[2], q[3], q[4], q[5]) for q in luz(0)]; co = camera(cam(0), alvo(0), mm, f or None); fx = [spot((s * .604, -.10, .688), (s * .50, -3.2, 0), 0, 62, .9, .05) for s in (-1, 1)] if nome in ('frente', 'farol') else []
+    def passo(u):
+        for o, q in zip(ls, luz(u)): o.location = q[0]; o.rotation_euler = (Vector(q[1]) - Vector(q[0])).to_track_quat('-Z', 'Y').to_euler(); o.data.energy = q[4]
+        loc, al = Vector(cam(min(u, 1))), Vector(alvo(min(u, 1))); z = (loc - al).normalized(); x = Vector((0, 0, 1)).cross(z).normalized(); co.location = loc; co.rotation_euler = Matrix((x, z.cross(x), z)).transposed().to_euler(); co.data.dof.focus_distance = (al - loc).length; acesos(far(u)); [setattr(o.data, 'energy', (95. if nome == 'frente' else 30.) * far(u)) or setattr(o.data, 'color', (1, .86, .66)) for o in fx]; bsdf(D.materials['lverm']).inputs['Emission Strength'].default_value = .95 * liga(u, .35, n / FPS) if nome == 'tras' else 0.; bpy.context.view_layer.update()
+    return n, passo
+def leve(sc, spp):
+    c = sc.cycles; c.samples = spp; c.adaptive_threshold = .05; c.adaptive_min_samples = 8; c.max_bounces = 7; c.diffuse_bounces = 1; c.glossy_bounces = 4; c.transmission_bounces = 6; c.transparent_max_bounces = 6; c.sample_clamp_indirect = 4; c.seed = 3; c.use_animated_seed = False; sc.render.use_persistent_data = True; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'
+def grava(sc, arq, w, h):
+    r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; i = r.image_settings
+    if hasattr(i, 'media_type'): i.media_type = 'IMAGE'
+    i.file_format = 'OPEN_EXR'; i.color_depth = '16'; i.exr_codec = 'DWAA' if 'DWAA' in i.bl_rna.properties['exr_codec'].enum_items else 'ZIP'; r.filepath = str(arq) + '.tmp.exr'; t = time.time(); bpy.ops.render.render(write_still=True); os.replace(str(arq) + '.tmp.exr', arq); print('>>', Path(arq).parent.name, Path(arq).stem, round(time.time() - t, 1), flush=True)
+if __name__ == '__main__':
+    pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); lista = [int(x) for x in A_[4].split(',')]; ini, passo_q = lista[0], int(A_[5]); sc = monta(); leve(sc, spp)
+    for nome in A_[6:] or PL:
+        n, passo = prepara_plano(nome); (pasta / nome).mkdir(parents=True, exist_ok=True)
+        for i in (lista if passo_q == 0 else range(ini, n + EXTRA.get(nome, 0), passo_q)):
+            arq = pasta / nome / f'{i:04d}.exr'
+            if arq.exists(): continue
+            passo(i / (n - 1)); grava(sc, arq, w, h)
