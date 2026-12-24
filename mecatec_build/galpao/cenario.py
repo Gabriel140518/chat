@@ -53,7 +53,7 @@ def emissor(nome, cor, f): return mat(nome, '#000000', 1., emis=(cor, f))
 def materiais():
     cin = lambda k: (k, k, k); M_ = dict(piso=matimg('piso', 'piso_cor.jpg', norm=True, rugimg='piso_rug.jpg', rel='piso_rel.png', bump=.35), parede=matimg('parede', 'parede_cor.jpg', norm=True, rug=.72, rel='parede_rel.png', bump=.5), estrutura=matimg('estrutura', 'aco.jpg', 1.4, .45, tom='#5A5E64'), telha=matimg('telha', 'telha.jpg', 1., .42, .55), telha_ex=matimg('telha_ex', 'telha.jpg', 1., .5, .35, tom=cin(.92)),
         transl=emissor('transl', '#F3F2EA', 6.5), fosco=emissor('fosco', '#EAF1F6', 3.2), led=emissor('led', '#FFF3E2', 24.), grafite=matimg('grafite', 'aco.jpg', 1.2, .42, tom='#2B2E33'), preto=mat('preto', '#0C0D0F', .5), prata=mat('prata', '#C7CBD0', .32, 1), ouro=mat('ouro', '#C6A66A', .30, 1), ouro_t=mat('ouro_t', '#C6A66A', .5),
-        aco=matimg('aco', 'aco.jpg', .8, .38, .9, tom=(1.5, 1.5, 1.55)), madeira=matimg('madeira', 'madeira.jpg', 1.3, .55), borracha=mat('borracha', '#0D0D0E', .78), concreto=matimg('concreto', 'aco.jpg', 5., .8, tom=(1.25, 1.2, 1.1)), asfalto=matimg('asfalto', 'asfalto.jpg', 2.6, .85), terra=matimg('terra', 'terra.jpg', 9., .95), branco=mat('branco', '#E4E4E0', .6), amarelo=mat('amarelo', '#C99A2B', .6), ceramica=matimg('ceramica', 'telha.jpg', 2., .8, tom='#C0683F'), papelao=mat('papelao', '#8C6A45', .8), azul=mat('azul', '#24384F', .45), vermelho=mat('vermelho', '#7C1C17', .4), folha=mat('folha', '#3C5120', .65), folha2=mat('folha2', '#566A2A', .65), tronco=mat('tronco', '#4A3A2C', .9), reboco1=matimg('reboco1', 'aco.jpg', 4., .85, tom=(1.7, 1.55, 1.25)), reboco2=matimg('reboco2', 'aco.jpg', 4., .85, tom=(1.25, 1.45, 1.55)), morro=mat('morro', '#46543A', 1.), vidro_e=mat('vidro_e', '#10161B', .08))
+        aco=matimg('aco', 'aco.jpg', .8, .38, .9, tom=(1.5, 1.5, 1.55)), madeira=matimg('madeira', 'madeira.jpg', 1.3, .55), borracha=mat('borracha', '#0D0D0E', .78), concreto=matimg('concreto', 'aco.jpg', 5., .8, tom=(1.25, 1.2, 1.1)), patio=matimg('patio', 'patio.jpg', norm=True, rug=.78), asfalto=matimg('asfalto', 'asfalto.jpg', 2.6, .85), terra=matimg('terra', 'terra.jpg', 9., .95), branco=mat('branco', '#E4E4E0', .6), amarelo=mat('amarelo', '#C99A2B', .6), ceramica=matimg('ceramica', 'telha.jpg', 2., .8, tom='#C0683F'), papelao=mat('papelao', '#8C6A45', .8), azul=mat('azul', '#24384F', .45), vermelho=mat('vermelho', '#7C1C17', .4), folha=mat('folha', '#3C5120', .65), folha2=mat('folha2', '#566A2A', .65), tronco=mat('tronco', '#4A3A2C', .9), reboco1=matimg('reboco1', 'aco.jpg', 4., .85, tom=(1.7, 1.55, 1.25)), reboco2=matimg('reboco2', 'aco.jpg', 4., .85, tom=(1.25, 1.45, 1.55)), morro=mat('morro', '#46543A', 1.), vidro_e=mat('vidro_e', '#10161B', .08))
     return M_
 # ------------------------------------------------ peças
 def estrutura():
@@ -75,7 +75,7 @@ def estrutura():
         bloco('telha_ex', (min(s * 10.45, s * 10.7), -.2, 6.72), (max(s * 10.45, s * 10.7), YP + .3, 6.9), 2.)
     barra('telha_ex', (0, -.2, HC + .07), (0, YP + .3, HC + .07), .5, .03, 1.5)
     for y in np.concatenate([VAOS - 1.75, VAOS + 1.75]):
-        for x in (-6.4, 0, 6.4): bloco('branco', (x - .09, y - .62, 6.36), (x + .09, y + .62, 6.42), .6); Q('led', (x - .075, y + .60, 6.355), (.15, 0, 0), (0, -1.2, 0), .6); [barra('preto', (x, y + k, 6.42), (x, y + k, 7.4), .008, .008, 9) for k in (-.5, .5)]
+        for x in (-6.4, 0, 6.4)[::2 if abs(y - 18) < 2 else 1]: bloco('branco', (x - .09, y - .62, 6.36), (x + .09, y + .62, 6.42), .6); Q('led', (x - .075, y + .60, 6.355), (.15, 0, 0), (0, -1.2, 0), .6); [barra('preto', (x, y + k, 6.42), (x, y + k, 7.4), .008, .008, 9) for k in (-.5, .5)]
 def casca():
     n = lambda k: round(k); Q('piso', (-XP, 0, 0), (2 * XP, 0, 0), (0, YP, 0), .06, ((0, 1), (1, 0)))
     J = [(c - 1.3, c + 1.3, 4.7, 5.9) for c in VAOS]; Jr = [(YP - b, YP - a, c, d) for a, b, c, d in J]
@@ -95,23 +95,24 @@ def casca():
     parede('parede', (-XP, .1, 0), (1, 0, 0), 2 * XP, HC, V, 11.) if 0 else None
     # face interna olha para +y; face externa para -y
     for (o, d, uv) in (((XP, .12, 0), (-1, 0, 0), 11.), ((-10.6, -.12, 0), (1, 0, 0), 0.)):
-        c = 2 * XP if d[0] < 0 else 21.2; k = c / 2; parede('parede', o, d, c, HC if d[0] < 0 else 5.7, [(k - g, k + g, 0, h)], uv, .3)
+        c = 2 * XP if d[0] < 0 else 21.2; k = c / 2; parede('parede', o, d, c, HC if d[0] < 0 else 5.7, [(k - g, k + g, 0, h)], uv, .3 if d[0] < 0 else .11)
     for s in (-1, 1): bloco('grafite', (min(s * g, s * (g + .12)), -.16, 0), (max(s * g, s * (g + .12)), .16, h), .5)
     bloco('grafite', (-g - .12, -.16, h), (g + .12, .16, h + .14), .5)
     for s in (-1, 1): bloco('concreto', (min(s * 10., s * 10.6), -.12, 0), (max(s * 10., s * 10.6), .3, 5.7), .6, 'xXY')
     # platibanda em chapa grafite, filete dourado, letreiro
-    for i in range(14): a = -10.7 + i * 21.4 / 14; bloco('grafite', (a + .006, -.34, 5.75), (a + 21.4 / 14 - .006, -.20, 9.6), .45)
+    for i in range(14): a = -10.7 + i * 21.4 / 14; bloco('grafite', (a + .006, -.34, 5.75), (a + 21.4 / 14 - .006, -.20, 9.6), .14)
     bloco('ouro_t', (-10.7, -.37, 5.66), (10.7, -.2, 5.74), .5); bloco('estrutura', (-10.7, -.2, 5.7), (10.7, .1, 9.55), 1.2, 'Yz'); bloco('grafite', (-10.72, -.38, 9.6), (10.72, .14, 9.68), .6)
     for i in range(26): z = .05 + i * .115; bloco('estrutura', (6.1, -.20, z), (9.3, -.165, z + .10), .8)          # porta de enrolar fechada
     for s in (-1, 1): x = -7.0 + s * 1.2; bloco('grafite', (-9.6, -.30, .08), (-5.0, -.24, 5.1), .5) if s < 0 else None
     [bloco('estrutura', (x, -.33, .08), (x + .07, -.30, 5.1), .6) for x in np.linspace(-9.6, -5.07, 7)]; [bloco('estrutura', (-9.6, -.33, z), (-5., -.30, z + .07), .6) for z in (.08, 2.5, 5.03)]; bloco('estrutura', (-9.8, -.36, 5.18), (4.9, -.22, 5.27), .8)
-def marca_na_parede(M_):
+def letras(M_):
     for nome, larg, loc, rot in (('horizontal', 8.2, (0, YP - .16, 4.35), (math.pi / 2, 0, 0)), ('horizontal_institucional', 11.5, (0, -.36, 7.65), (math.pi / 2, 0, 0))):
         p = marca3d(nome, larg, mprata(M_['prata'], M_['ouro']), .05, .004); p.location = loc; p.rotation_euler = rot
+def marca_na_parede(M_):
     bloco('grafite', (-5.1, YP - .16, 3.15), (5.1, YP - .02, 5.55), .3); [bloco('ouro_t', (-5.1, YP - .17, z), (5.1, YP - .02, z + .03), .4) for z in (3.12, 5.55)]
 def casa(x0, y0, x1, y1, h, par, tel='ceramica'):
-    bloco(par, (x0, y0, 0), (x1, y1, h), 1.2, 'xXyY'); xm = (x0 + x1) / 2; hr = h + (x1 - x0) * .16
-    for a, b in ((x0 - .5, xm), (x1 + .5, xm)): ondulada(tel, b, hr, a, h - .1, y0 - .5, y1 + .5, .42, .07, 5)
+    bloco(par, (x0, y0, 0), (x1, y1, h), .45, 'xXyY'); xm = (x0 + x1) / 2; hr = h + (x1 - x0) * .16
+    for a, b in ((x0 - .5, xm), (x1 + .5, xm)): ondulada(tel, b, hr, a, h - .1, y0 - .5, y1 + .5, .42, .07, 12)
     for y, n in ((y0, 1), (y1, -1)): poe(par, [(x0, y, h), (x1, y, h), (xm, y, hr - .1)][::n], [[0, 1, 2, 0]])
     for y in np.arange(y0 + 1.5, y1 - 2, 3.2): [bloco('vidro_e', (x - .03, y, 1.1), (x + .03, y + 1.3, 2.2), .8) for x in (x0, x1)]
     for x in np.arange(x0 + 1.2, x1 - 1.6, 3.): bloco('vidro_e', (x, y0 - .03, 1.1), (x + 1.3, y0 + .03, 2.2), .8)
@@ -120,10 +121,14 @@ def arvore(x, y, h, r, n=2600):
     for k, (cx, cy, cz, cr) in enumerate(C):
         q = n // len(C); d = RN.normal(size=(q, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; p = A3(cx, cy, cz) + d * cr * RN.uniform(.72, 1.05, q)[:, None] * A3(1, 1, .72); u = np.cross(d, RN.normal(size=(q, 3))); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(d + .5 * RN.normal(size=(q, 3)), u); w /= np.linalg.norm(w, axis=1)[:, None]; s = RN.uniform(.10, .22, q)[:, None] * r / 2.4
         P = np.stack([p - u * s - w * s, p + u * s - w * s, p + u * s + w * s, p - u * s + w * s], 1).reshape(-1, 3); i = np.arange(q) * 4; poe('folha' if k % 2 else 'folha2', P, np.stack([i, i + 1, i + 2, i + 3], 1))
+def patio():
+    nx, ny = 5, 3; dx, dy = 26 / nx, 14 / ny; Q('preto', (-13, -14, -.012), (26, 0, 0), (0, 14, 0), 1.)
+    for i in range(nx):
+        for j in range(ny): x, y, h = -13 + i * dx, -14 + j * dy, RN.uniform(-.003, .003); Q('patio', (x + .006, y + .006, h), (dx - .012, 0, 0), (0, dy - .012, 0), .085, ((x / 26 + .5, (y + 14) / 14), ((x + dx) / 26 + .5, (y + dy + 14) / 14)))
 def entorno():
-    Q('terra', (-130, -110, -.06), (260, 0, 0), (0, 300, 0), 2.5); Q('concreto', (-13, -14, 0), (26, 0, 0), (0, 14, 0), .14); Q('concreto', (-60, -15.6, .02), (120, 0, 0), (0, 1.6, 0), .5); bloco('concreto', (-60, -15.75, -.05), (60, -15.6, .02), 1.5, 'yZ')
-    Q('asfalto', (-130, -25, -.03), (260, 0, 0), (0, 9.25, 0), .5); [Q('amarelo', (-130, -20.45 + k, -.02), (260, 0, 0), (0, .1, 0), 2.) for k in (-.12, .12)]; Q('concreto', (-60, -26.8, .02), (120, 0, 0), (0, 1.8, 0), .8)
-    for s in (-1, 1): bloco('reboco1', (min(s * 13, s * 13.18), -14, 0), (max(s * 13, s * 13.18), 40, 2.3), .6)
+    Q('terra', (-900, -900, -.45), (1800, 0, 0), (0, 1800, 0), 60.); Q('terra', (-45, -30, -.06), (90, 0, 0), (0, 95, 0), .5); [Q('terra', (x, -110, -.07), (85, 0, 0), (0, 300, 0), 3.) for x in (-130, 45)]; Q('terra', (-45, 65, -.07), (90, 0, 0), (0, 125, 0), 3.); Q('terra', (-45, -110, -.07), (90, 0, 0), (0, 80, 0), 3.); patio(); Q('concreto', (-60, -15.6, .02), (120, 0, 0), (0, 1.6, 0), .25); bloco('concreto', (-60, -15.75, -.05), (60, -15.6, .02), 1.5, 'yZ')
+    [Q('asfalto', (x, -25, -.03), (w, 0, 0), (0, 9.25, 0), e) for x, w, e in ((-130, 90, 1.), (-40, 80, .22), (40, 90, 1.))]; [Q('amarelo', (-130, -20.45 + k, -.02), (260, 0, 0), (0, .1, 0), 2.) for k in (-.12, .12)]; Q('concreto', (-60, -26.8, .02), (120, 0, 0), (0, 1.8, 0), .8)
+    for s in (-1, 1): bloco('reboco1', (min(s * 13, s * 13.18), -14, 0), (max(s * 13, s * 13.18), 40, 2.3), .22)
     casa(-30, 1, -16, 12, 3.2, 'reboco2'); casa(-28, 17, -17, 27, 3.1, 'reboco1'); casa(16, -3, 27, 10, 3.4, 'reboco1'); casa(17, 15, 30, 25, 5.8, 'reboco2'); casa(-50, -2, -36, 10, 3.2, 'reboco1'); casa(35, 0, 48, 12, 3.3, 'reboco2'); casa(-20, 44, -6, 56, 3.3, 'reboco1'); casa(4, 46, 19, 57, 6., 'reboco2'); casa(-48, 20, -34, 34, 3.3, 'reboco2'); casa(38, 22, 52, 34, 3.3, 'reboco1'); casa(-34, -44, -20, -31, 3.3, 'reboco1'); casa(8, -45, 24, -32, 3.4, 'reboco2')
     for x, y, h, r in ((-15, -6, 6, 2.2), (15.5, -8, 7, 2.6), (-14.8, 14, 5.4, 1.9), (-33, 14, 8, 3), (32, 13, 7.5, 2.8), (-12, 42, 8, 3), (12, 41, 9, 3.4), (24, 38, 7, 2.6), (-26, 38, 8, 3.1), (-40, 14, 7, 2.6), (44, 17, 8, 3), (-9, -29, 6, 2.2), (28, -29, 7, 2.6), (0, 62, 9, 3.6), (-30, 60, 9, 3.4), (30, 58, 9, 3.4), (60, 10, 9, 3.5), (-60, 8, 9, 3.4)): arvore(x, y, h, r)
     a = np.linspace(-2.2, 2.2, 160); z = 16 + 10 * np.sin(a * 2.1 + 1) + 7 * np.sin(a * 5.3) + 3 * np.sin(a * 13 + 2); k = np.linspace(0, 1, 9); n = len(a); P = np.concatenate([np.stack([np.sin(a) * (300 + 130 * u), 20 + np.cos(a) * (300 + 130 * u), -2 + z * np.sin(u * np.pi / 2)], 1) for u in k]); i = (np.arange(8)[:, None] * n + np.arange(n - 1)).ravel(); poe('morro', P, np.stack([i + 1, i, i + n, i + n + 1], 1))
@@ -137,7 +142,7 @@ def luz():
     sc = bpy.context.scene; w = sc.world; nt = w.node_tree; b = nt.nodes['Background']; s = nt.nodes.new('ShaderNodeTexSky'); s.sky_type = [t for t in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING') if t in s.bl_rna.properties['sky_type'].enum_items.keys()][0]; s.sun_disc = False; s.sun_elevation = math.asin(SOL.z); s.sun_rotation = math.atan2(SOL.x, SOL.y); nt.links.new(s.outputs[0], b.inputs[0]); b.inputs[1].default_value = .11
     l = D.lights.new('sol', 'SUN'); l.energy = 4.2; l.angle = math.radians(.8); l.color = (1, .87, .70); o = add(D.objects.new('sol', l)); o.rotation_euler = SOL.to_track_quat('Z', 'Y').to_euler()
 def cenario():
-    limpar(); M_ = materiais(); estrutura(); casca(); marca_na_parede(M_); entorno(); luz(); return M_
+    limpar(); M_ = materiais(); estrutura(); casca(); marca_na_parede(M_); letras(M_); entorno(); luz(); return M_
 if __name__ == '__main__':
     M_ = cenario(); fecha(M_); print('faces', sum(len(o.data.polygons) for o in D.objects if o.type == 'MESH'), 'vertices', sum(len(o.data.vertices) for o in D.objects if o.type == 'MESH')); sc = bpy.context.scene; sc.cycles.samples = 24; r = sc.render; r.resolution_x, r.resolution_y = 720, 405; r.image_settings.file_format = 'PNG'
     for i, (loc, alvo, mm, ex) in enumerate((((-7, -25, 11), (0, 2, 4), 24, -.3), ((.8, 1.5, 3.2), (-.5, 22, 1.6), 18, .5), ((-6.5, 17, 5.9), (4, 30, .5), 18, .5))):

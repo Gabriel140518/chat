@@ -59,3 +59,9 @@ g = np.clip(.5 + .5 * ruido(n, n, 3, 2) * .55, 0, 1); grava('asfalto.jpg', np.fl
 v = suave(ruido(n, n, 170, 6, .6), -.5, .7)[..., None]; grava('terra.jpg', np.float32([.47, .33, .22]) * (1 + .14 * ruido(n, n, 60, 5))[..., None] * (1 - v) + np.float32([.25, .30, .13]) * (1 + .26 * ruido(n, n, 5, 3))[..., None] * v)
 fx = cv2.resize(ruido(n // 32, n, 9, 4), (n, n), interpolation=cv2.INTER_CUBIC); grava('madeira.jpg', np.float32([.50, .36, .23]) * (1 + .15 * fx.T + .06 * ruido(n, n, 200, 4))[..., None])
 print('texturas', sorted(p.name for p in D.iterdir()))
+
+# ------------------------------------------------ pátio: 26 x 14 m, concreto claro com sujeira, pneus e umidade nas bordas; y (fundo) para cima
+W, H = 2600, 1400; c = np.float32([.60, .575, .53]) * (1 + .06 * ruido(H, W, 420, 5) + .045 * ruido(H, W, 60, 4) + .05 * ruido(H, W, 3, 2))[..., None]; X, Y = np.meshgrid(np.arange(W) / 100 - 13, 14 - np.arange(H) / 100)
+for s in (-1, 1):
+    for k in range(5): b = R.uniform(-1.6, 1.6); q = np.exp(-(((X - s * .74 - b * (1 - Y / 16)) / .15) ** 2)) * R.uniform(.05, .13) * (.6 + .4 * ruido(H, W, 30, 3)); c *= (1 - np.clip(q, 0, 1))[..., None]
+b = np.minimum(np.minimum(X + 13, 13 - X), np.minimum(14 - Y, Y) * 1.6); c *= (1 - .30 * np.exp(-b / .5) * (.7 + .4 * ruido(H, W, 90, 4)))[..., None]; m = suave(ruido(H, W, 260, 5), 1.0, 1.9); c *= (1 - .22 * m)[..., None]; t = suave(ruido(H, W, 180, 6), .9, 1.7); c = c * (1 - .16 * t[..., None]) + np.float32([.50, .43, .35]) * .16 * t[..., None]; grava('patio.jpg', c)
