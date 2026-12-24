@@ -42,7 +42,7 @@ def parede(m, o, d, comp, alt, buracos, uv0=0., esp=.19, z0=0.):
 # ------------------------------------------------ materiais
 def matimg(nome, img, esc=2., rug=.6, metal=0., tom=None, rel=None, bump=.25, rugimg=None, norm=False, coat=0.):
     m = D.materials.new(nome); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; N, K = nt.nodes.new, nt.links.new; uv = N('ShaderNodeUVMap'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 1) if norm else (1 / esc, 1 / esc, 1); K(uv.outputs[0], mp.inputs[0])
-    def im(f, dados=False): t = N('ShaderNodeTexImage'); t.image = D.images.load(str(TEX / f), check_existing=True); t.extension = 'EXTEND' if norm else 'MIRROR'; t.image.colorspace_settings.name = 'Non-Color' if dados else 'sRGB'; K(mp.outputs[0], t.inputs[0]); return t.outputs[0]
+    def im(f, dados=False): t = N('ShaderNodeTexImage'); t.image = D.images.load(str(TEX / f), check_existing=True); t.extension = 'EXTEND' if norm is True else 'MIRROR'; t.image.colorspace_settings.name = 'Non-Color' if dados else 'sRGB'; K(mp.outputs[0], t.inputs[0]); return t.outputs[0]
     c = im(img)
     if tom: mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; K(c, mx.inputs[6]); mx.inputs[7].default_value = hexlin(tom) if isinstance(tom, str) else (*tom, 1); c = mx.outputs[2]
     K(c, b.inputs['Base Color']); b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rug; b.inputs['Coat Weight'].default_value = coat
@@ -116,10 +116,10 @@ def casa(x0, y0, x1, y1, h, par, tel='ceramica'):
     for y, n in ((y0, 1), (y1, -1)): poe(par, [(x0, y, h), (x1, y, h), (xm, y, hr - .1)][::n], [[0, 1, 2, 0]])
     for y in np.arange(y0 + 1.5, y1 - 2, 3.2): [bloco('vidro_e', (x - .03, y, 1.1), (x + .03, y + 1.3, 2.2), .8) for x in (x0, x1)]
     for x in np.arange(x0 + 1.2, x1 - 1.6, 3.): bloco('vidro_e', (x, y0 - .03, 1.1), (x + 1.3, y0 + .03, 2.2), .8)
-def arvore(x, y, h, r, n=2600):
+def arvore(x, y, h, r, n=9500):
     cil('tronco', (x, y, 0), (x + RN.normal(0, .2), y, h * .6), .16 * h / 5, .08 * h / 5, 9, 2, False); C = [(x + r * .55 * math.cos(a), y + r * .55 * math.sin(a), h * RN.uniform(.62, .85), r * RN.uniform(.5, .72)) for a in RN.uniform(0, 6.28, 6)] + [(x, y, h * .95, r * .7)]
     for k, (cx, cy, cz, cr) in enumerate(C):
-        q = n // len(C); d = RN.normal(size=(q, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; p = A3(cx, cy, cz) + d * cr * RN.uniform(.72, 1.05, q)[:, None] * A3(1, 1, .72); u = np.cross(d, RN.normal(size=(q, 3))); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(d + .5 * RN.normal(size=(q, 3)), u); w /= np.linalg.norm(w, axis=1)[:, None]; s = RN.uniform(.10, .22, q)[:, None] * r / 2.4
+        q = n // len(C); d = RN.normal(size=(q, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; p = A3(cx, cy, cz) + d * cr * RN.uniform(.72, 1.05, q)[:, None] * A3(1, 1, .72); u = np.cross(d, RN.normal(size=(q, 3))); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(d + .5 * RN.normal(size=(q, 3)), u); w /= np.linalg.norm(w, axis=1)[:, None]; s = RN.uniform(.045, .115, q)[:, None] * r / 2.4
         P = np.stack([p - u * s - w * s, p + u * s - w * s, p + u * s + w * s, p - u * s + w * s], 1).reshape(-1, 3); i = np.arange(q) * 4; poe('folha' if k % 2 else 'folha2', P, np.stack([i, i + 1, i + 2, i + 3], 1))
 def patio():
     nx, ny = 5, 3; dx, dy = 26 / nx, 14 / ny; Q('preto', (-13, -14, -.012), (26, 0, 0), (0, 14, 0), 1.)
@@ -140,7 +140,7 @@ def fecha(M_):
 SOL = Vector((-.46, -.80, .47)).normalized()
 def luz():
     sc = bpy.context.scene; w = sc.world; nt = w.node_tree; b = nt.nodes['Background']; s = nt.nodes.new('ShaderNodeTexSky'); s.sky_type = [t for t in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING') if t in s.bl_rna.properties['sky_type'].enum_items.keys()][0]; s.sun_disc = False; s.sun_elevation = math.asin(SOL.z); s.sun_rotation = math.atan2(SOL.x, SOL.y); nt.links.new(s.outputs[0], b.inputs[0]); b.inputs[1].default_value = .11
-    l = D.lights.new('sol', 'SUN'); l.energy = 4.2; l.angle = math.radians(.8); l.color = (1, .87, .70); o = add(D.objects.new('sol', l)); o.rotation_euler = SOL.to_track_quat('Z', 'Y').to_euler()
+    l = D.lights.new('sol', 'SUN'); l.energy = 6.2; l.angle = math.radians(.8); l.color = (1, .87, .70); o = add(D.objects.new('sol', l)); o.rotation_euler = SOL.to_track_quat('Z', 'Y').to_euler()
 def cenario():
     limpar(); M_ = materiais(); estrutura(); casca(); marca_na_parede(M_); letras(M_); entorno(); luz(); return M_
 if __name__ == '__main__':

@@ -22,7 +22,7 @@ def monta():
     carrinho(-4.7, 6.95, 100); carrinho(-3.55, 13.95, 78, 1); carrinho(3.75, 10.45, -96, 3); carrinho(5.2, 17.3, 175, 0); carrinho(-8.2, 18.9, 90, 4)
     jacare(4.35, 14.25, 160); cavalete(5.35, 14.95, 10); pneu(4.05, 17.0, .0, .28, .165); MR = Matrix.Translation((3.75, 14.35, .085)) @ VERT; K_.roda('calota', 0, 0, .28, .165, 1) if 0 else None
     with em(0, 0, 0, 0, MR @ Matrix.Translation((0, 0, -.28))): K_.roda('calota', 0, 0, .28, .165, 1)
-    esteira(-3.4, 10.35, 70); bandeja(-3.6, 11.45); balde(4.0, 11.35); balde(-4.2, 7.55, 'vermelho'); lampada(-5.05, 5.35, 1.30); lampada(5.15, 12.4, 1.40); cone(-2.9, 26.4); cone(2.9, 26.4); bateria(-6.0, 6.95, 20); bateria(-5.6, 6.9, -10); escada(9.05, 21.0, 90); escada(-8.9, 14.0, -90)
+    esteira(-3.4, 10.35, 70); bandeja(-3.6, 11.45); balde(4.0, 11.35); balde(-4.2, 7.55, 'vermelho'); lampada(-5.05, 5.35, 1.30); lampada(5.15, 12.4, 1.40); cone(-4.35, 30.2); cone(2.9, 26.4); bateria(-6.0, 6.95, 20); bateria(-5.6, 6.9, -10); escada(9.05, 21.0, 90); escada(-8.9, 14.0, -90)
     [pilha(x, y, n) for x, y, n in ((-9.4, 28.9, 6), (-8.72, 28.95, 5), (-9.4, 29.6, 6), (-8.7, 29.65, 4), (-9.4, 30.3, 5), (9.35, 6.9, 5), (-9.45, 10.9, 4), (9.4, 20.0, 4))]; [pneu(-8.0 + k * .02, 28.6 + k * .23, 0, .30, .19, Matrix.Translation((-7.75, 28.6 + k * .205, .30)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')) for k in range(6)]
     compressor(-7.9, 34.6, 180); compressor(-5.7, 34.9, 180, 'grafite') if 0 else None; [tambor(x, y, c) for x, y, c in ((8.9, 34.9, 'grafite'), (9.5, 34.3, 'vermelho'), (8.25, 35.2, 'grafite'), (9.5, 34.95, 'azul'), (9.5, 33.6, 'grafite'), (8.95, 34.2, 'grafite'))]
     with em(6.2, 35.99, 180): bancada(2.6); painel(2.6)
