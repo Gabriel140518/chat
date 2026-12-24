@@ -1,8 +1,10 @@
 # Estado do trabalho (para a retomada automática)
 
-Pedido em andamento (24/12, 11:02 UTC, depois da prévia do voo único): "queria a abertura igual o outro e os cortes em detalhes de forma premium, aí então muito simples". O voo de drone por dentro e do alto continua, com carros populares a gasolina e diesel, Opala SS e identidade mantida.
+Situação em 24/12, 13:04 UTC: os pedidos de vídeo foram entregues (Natal v2 e galpão com a abertura da marca, closes e drone). Nada em andamento. O texto abaixo fica como roteiro para refazer ou alterar.
 
-## Nova montagem (é esta que vale; a de voo único foi descartada)
+Pendências do projeto: versão vertical da nova montagem do galpão (faltam voo e closes verticais), fotos das páginas 1, 5 e 25 do manual em 300 dpi, e respostas do cliente sobre telefone (12 dígitos), CNPJ e o uso de "Oficina Automotiva Premium" na fachada.
+
+## Montagem do vídeo do galpão (a de voo único foi descartada)
 
 A 24 quadros por segundo e 104 bpm (compasso de 2,308 s, compasso 0 em 9,40 s), cerca de 51 s:
 * 0 a 14 s: abertura e formação do logotipo iguais às do vídeo da marca (`video/filme.py`).
