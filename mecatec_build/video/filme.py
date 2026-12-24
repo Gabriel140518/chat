@@ -200,12 +200,17 @@ def corte(F, dt, forca=.55): return F * np.float32(1 + forca * np.exp(-dt / .07)
 class Cena:
     """Imagem com luzes separadas (oficina e fachada)."""
     def __init__(s, pasta):
-        d = TR / pasta
-        if len(list(d.glob('*.exr'))) < (4 if pasta == 'oficina' else 3): d = TR / ('t' + pasta[0]); print('provisorio', pasta)      # prévia em baixa enquanto o render final não termina
+        d = TR / pasta; s.foto = None
+        if len(list(d.glob('*.exr'))) < (4 if pasta == 'oficina' else 3):                                                            # sem os passes grandes: foto final reacendida pela razão entre luzes em baixa
+            d = TR / ('t' + pasta[0]); f = foto({'oficina': FT + 'foto_oficina_organizada.jpg', 'fachada': '05_FACHADA/mockup_fachada_media.jpg'}[pasta]); h = round(f.shape[0] * 1920 / f.shape[1]); s.foto = cv2.resize(f, (1920, h), interpolation=cv2.INTER_AREA)[(h - 1080) // 2:][:1080]
         s.p = {f.stem: cv2.resize(le(f), (1920, 1080)) for f in sorted(d.glob('*.exr'))}; s.exp = float((d / 'exposicao.txt').read_text()); s.c = {}
+        if s.foto is not None: s.p = {k: cv2.GaussianBlur(v, (0, 0), 5) for k, v in s.p.items()}; s.todas = revela(soma(s.p, {k: 1. for k in s.p}), s.exp).max(2, keepdims=True) + .02
     def quadro(s, g):
         k = tuple(round(v, 3) for v in g.values())
-        if k not in s.c: s.c = {k: revela(soma(s.p, g), s.exp)}
+        if k not in s.c:
+            q = revela(soma(s.p, g), s.exp)
+            if s.foto is not None: q = np.clip(s.foto * np.clip((q.max(2, keepdims=True) + .02) / s.todas, 0, 1.25), 0, 1)
+            s.c = {k: q}
         return s.c[k]
 def acende(t, t0):
     """Luminária que liga: um pulso, uma falha, estabiliza."""
