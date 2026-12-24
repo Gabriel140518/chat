@@ -1,0 +1,24 @@
+MECATEC ORÇAMENTOS: INSTALAÇÃO E USO
+
+O QUE É
+Aplicativo web funcional (pasta APLICATIVO). Funciona sem internet depois da primeira abertura e grava os dados somente no aparelho.
+
+PARA VER AGORA
+Abra APLICATIVO/index.html em um computador (Chrome, Edge ou Safari) e toque em "Explorar com dados de demonstração".
+
+PARA USAR NO IPHONE
+1. Hospede a pasta APLICATIVO inteira em um endereço HTTPS (domínio próprio ou serviço de hospedagem de site estático).
+2. Abra o endereço no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".
+3. Abra pelo ícone MECATEC. Em Ajustes, preencha nome empresarial, CNPJ e telefone validado.
+Abrir o arquivo pelo app Arquivos do iPhone não funciona: o iOS mostra apenas uma prévia, sem gravar dados.
+
+LIMITES DESTA VERSÃO
+- Um aparelho, um usuário: não há sincronização nem senha. Use o bloqueio do iPhone.
+- O navegador pode apagar dados de sites pouco usados. Exporte a cópia de segurança toda semana (Ajustes).
+- O envio pelo WhatsApp abre a tela de compartilhamento do iPhone com a imagem pronta. O WhatsApp não permite anexar imagem automaticamente a partir de um site.
+- Não emite nota fiscal. Percentuais de impostos e taxas devem ser confirmados com a contabilidade.
+
+FORMAÇÃO DE PREÇO
+Margem sobre a venda: preço = custo / (1 - margem - impostos - taxa)
+Markup sobre o custo: preço = custo x (1 + markup) / (1 - impostos - taxa)
+Custos, impostos e margem aparecem apenas na área "Uso interno" e nunca entram na imagem do cliente.
