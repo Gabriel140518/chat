@@ -69,8 +69,11 @@ def alisa(F, forca=1.):
         for s in (-i, i): o += cv2.remap(F, XX.astype(np.float32) + dx * s, YY.astype(np.float32) + dy * s, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * np.float32(w)
     return o
 # ------------------------------------------------ planos
+SALTA = dict(freio=1, engrenagens=1, turbo=1)      # o primeiro quadro das peças que giram sai sem borrão de giro
+def q0(t0): return int(np.ceil(t0 * FPS - 1e-6))
+def indice(nome, t0, i): return i - q0(t0) + SALTA.get(nome, 0)      # sempre inteiro: cada quadro do filme usa um render puro, sem mistura de vizinhos
 def close(nome, t, t0, t1, i):
-    ex, gl, z0, z1, c = CL[nome]; k = (t - t0) * FPS * VEL.get(nome, 1); m = pega(nome, k).copy(); h, w = m.shape[:2]; z = (z0 + (z1 - z0) * (t - t0) / (t1 - t0)) * W / w; x, y = c[0] * w, c[1] * h; m = np.maximum(cv2.warpAffine(m, np.float32([[z, 0, c[0] * W - x * z], [0, z, c[1] * H - y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), 0)
+    ex, gl, z0, z1, c = CL[nome]; m = pega(nome, indice(nome, t0, int(round(t * FPS)))).copy(); h, w = m.shape[:2]; z = (z0 + (z1 - z0) * (t - t0) / (t1 - t0)) * W / w; x, y = c[0] * w, c[1] * h; m = np.maximum(cv2.warpAffine(m, np.float32([[z, 0, c[0] * W - x * z], [0, z, c[1] * H - y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), 0)
     if gl: l = cv2.GaussianBlur(m.max(-1), (0, 0), 2.); m = m * (1 + gl * sua(np.clip((l - .22) / .5, 0, 1)))[..., None].astype(np.float32)
     if nome == 'frente': m = m * (1 - .92 * sua(np.clip((YY / H - .690) / .095, 0, 1)) * (1 - .75 * sua(np.clip((np.abs(XX / W - .5) - .29) / .21, 0, 1))))[..., None].astype(np.float32)      # a saia some na sombra, abaixo do para-choque
     F = alisa(revela(brilho(m * np.float32(2 ** ex), centro=True).astype(np.float32))); return filme_cor(F, i, vin=.30)
@@ -143,7 +146,7 @@ if __name__ == '__main__':
     cmd = A_[2]
     if cmd == 'faltam':
         for t0, t1, tp, d in PLANOS:
-            if tp == 'close': n = int(np.ceil((t1 - t0) * FPS * VEL.get(d, 1))); tem = [k for k in prontos(d) if k < n]; print(f'{d:12s} {t0:6.2f} a {t1:6.2f}  usa {n:2d}  prontos {len(tem):2d}', 'completo' if len(tem) >= n else '')
+            if tp == 'close': a, n = SALTA.get(d, 0), q0(t1) - q0(t0); tem = [k for k in prontos(d) if a <= k < n + a]; print(f'{d:12s} {t0:6.2f} a {t1:6.2f}  usa {n:2d}  prontos {len(tem):2d}', 'completo' if len(tem) >= n else '')
     elif cmd == 'folha':
         ts = [float(x) for x in A_[4:]]; c = 4 if not V else 7; w = 480 if not V else 270; h = w * H // W; o = Image.new('RGB', (c * w, (len(ts) + c - 1) // c * h))
         for k, t in enumerate(ts): o.paste(Image.fromarray(quadro(round(t * FPS))).resize((w, h), Image.LANCZOS), (k % c * w, k // c * h))
