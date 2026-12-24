@@ -32,8 +32,8 @@ class Tempo:
         for k in viz:
             b = s.le(i + k)
             if b is None: continue
-            x, y, ze = s.leva(s.R[i], s.R[i + k], z); w_ = cv2.remap(b[0], x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(-1, -1, -1)); zb = cv2.remap(b[1], x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0); d = cv2.GaussianBlur(np.log(np.maximum(w_.mean(-1), 0) + .02), (0, 0), 1.2) - lb
-            p = np.exp(-(d / .16) ** 2 / 2) * (np.abs(zb - ze) < .03 * ze + .02) * (w_.min(-1) >= 0); som += w_ * p[..., None]; pes += p
+            x, y, ze = s.leva(s.R[i], s.R[i + k], z); w_ = cv2.remap(b[0], x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); zb = cv2.remap(b[1], x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); den = (x >= 1.5) & (x <= z.shape[1] - 2.5) & (y >= 1.5) & (y <= z.shape[0] - 2.5); d = cv2.GaussianBlur(np.log(np.maximum(w_.mean(-1), 0) + .02), (0, 0), 1.2) - lb
+            p = np.exp(-(d / .16) ** 2 / 2) * (np.abs(zb - ze) < .03 * ze + .02) * den; som += np.maximum(w_, 0) * p[..., None]; pes += p
         return som / pes[..., None], z
     def pose(s, t): i = int(np.clip(math.floor(t), 0, len(s.R) - 2)); return s.R[i] + (s.R[i + 1] - s.R[i]) * (t - i)
     def borrado(s, i, n=None):
