@@ -16,3 +16,8 @@ Ordem dos passos (S = pasta de rascunho da sessão):
 8. Apagar o agendamento "Continuar vídeos MECATEC" e avisar o usuário.
 
 Avisos da entrega: imagens em simulação 3D, medidas e vizinhança arbitradas, sem elevador e sem recepção (premissa), carros modelados por código sem emblemas, som do motor simulado, trilha The Complex (Kevin MacLeod, CC BY 4.0).
+
+## Refazer o som do motor
+1. Baixe as duas fontes (licença MIT) nos commits indicados em `video/compila_motor.sh`.
+2. `video/compila_motor.sh <engine-sim> <simple-2d-constraint-solver> <pasta nova>` compila em segundos. Testado: a saída é idêntica à usada nos vídeos.
+3. `<pasta nova>/motor video/roteiro_motor.txt bruto.f32 cruzado 24000`, depois `video/ronco.py` (V8 do vídeo da marca) ou `video/seis.py` e `galpao/som_galpao.py` (seis cilindros do galpão).
