@@ -1,6 +1,7 @@
 """Vídeo da marca: compõe quadro a quadro a partir dos passes de luz, das imagens 3D e da rotação do motor.
 uso: filme.py <h|v> <pasta de trabalho> folha <saida.jpg> t1 t2 ...      (confere alguns instantes)
-     filme.py <h|v> <pasta de trabalho> filme <saida.mp4>                (gera o vídeo sem som, em paralelo)
+     filme.py <h|v> <pasta de trabalho> filme <saida.mkv>                (gera o vídeo sem som, em paralelo)
+     filme.py <h|v> <pasta de trabalho> capa <saida.jpg>
 A pasta de trabalho tem: ab_h, ab_v (abertura), fachada, oficina (luzes em separado), z (profundidade), turbo (laço), ronco.json."""
 import sys, json, subprocess, importlib.util, functools, os
 from pathlib import Path
@@ -90,9 +91,9 @@ class Abre:
         if 3.15 <= t < 4.42: w = tri((np.arange(11) - (-2 + 14 * sua(lim(t, 3.18, 4.38)))) / 1.5) * .95 * r ** .7                           # acelerada 1: a luz varre o M
         elif 4.42 <= t < 5.6: w = tri((np.arange(11) - (12 - 14 * sua(lim(t, 4.45, 5.5)))) / 1.6) * .95 * r ** .7
         elif t >= 5.6:                                                                                                                 # arrancada: luzes nascem no centro e passam pelos dois lados
-            d = np.abs(np.arange(11) - 5.); P = 5.7
-            for q in np.linspace(0, .5 / FPS, 5): f = np.interp(t - q, s.tt, s.fase); w += tri(((d - f + 1.2 + P / 2) % P - P / 2) / 1.25) / 5
-            w *= (.26 + .34 * r) * lim(t, 5.6, 6.0) * np.array([1.5, 1.35, 1.15, 1, .8, .62, .8, 1, 1.15, 1.35, 1.5]); g['contra'] = .55 + .45 * r
+            d = np.abs(np.arange(11) - 5.); P = 7.4
+            for q in np.linspace(0, .5 / FPS, 5): f = np.interp(t - q, s.tt, s.fase); w += tri(((d - f + 1.2 + P / 2) % P - P / 2) / 1.1) / 5
+            w *= (.28 + .34 * r) * lim(t, 5.6, 6.0) * np.array([1.5, 1.35, 1.15, 1, .8, .62, .8, 1, 1.15, 1.35, 1.5]); g['contra'] = .55 + .45 * r
             for tc in TROCAS: w *= 1 - .5 * np.exp(-((t - tc) / .05) ** 2)
         g.update({f'tira{i:02d}': float(w[i]) for i in range(11)}); return g, r, a
     def quadro(s, t, fim=False):
@@ -105,7 +106,7 @@ class Abre:
             u = lim(t, 5.6, 8.95); z = 1.042 + .20 * u ** 2; b = .002 + .034 * u ** 1.8
             for tc in TROCAS: z -= .016 * (t > tc) * np.exp(-max(t - tc, 0) / .09)
             if t > 8.95: q = lim(t, 8.95, 9.2); z *= np.exp(2.0 * q ** 1.4); b = .05 + .30 * q
-        n = 1 if b < .003 else 6 if b < .06 else 16; cx, cy = W / 2, H * (.47 if not V else .40); o = np.zeros_like(m)
+        n = 1 if b < .003 else 6 if b < .012 else 12 if b < .06 else 22; cx, cy = W / 2, H * (.47 if not V else .40); o = np.zeros_like(m)
         for i in range(n): zz = z * (1 + b * i / n); o += cv2.warpAffine(m, np.float32([[zz, 0, cx * (1 - zz) + dx], [0, zz, cy * (1 - zz) + dy]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101) / n
         q = cv2.resize(o, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(q - .9, 0, 14); gl = .10 * cv2.GaussianBlur(hi, (0, 0), 5) + .10 * cv2.GaussianBlur(hi, (0, 0), 22) + .16 * cv2.GaussianBlur(hi, (0, 0), sigmaX=60, sigmaY=.9) * np.float32([1, .86, .62]); o += cv2.resize(gl, (W, H), interpolation=cv2.INTER_LINEAR); o *= s.vin; ex = 0.
         if t > 8.9 and not fim: ex = 2.6 * lim(t, 8.95, 9.13)
@@ -191,7 +192,7 @@ def sombra(tipo):
     x, y = XX / W, YY / H
     if V: return np.where(YY < 940, 1, 1 - sua(np.clip((YY - 940) / 380, 0, 1)))[..., None].astype(np.float32)
     if tipo == 'canto': q = np.clip(1.15 - np.hypot(x / .66, (1 - y) / .72), 0, 1); return (1 - .88 * q * q * (3 - 2 * q))[..., None].astype(np.float32)
-    if tipo == 'esq': q = np.clip((x - .30) / .30, 0, 1); return (q * q * (3 - 2 * q))[..., None].astype(np.float32)
+    if tipo == 'esq': q = np.clip((x - .385) / .23, 0, 1); return (q * q * (3 - 2 * q))[..., None].astype(np.float32)
     return np.ones((H, W, 1), np.float32)
 def quadro_foto(im, dx=0):
     F = np.zeros((H, W, 3), np.float32); h, w = im.shape[:2]; F[:h, dx:dx + w] = im; return F
@@ -227,12 +228,12 @@ def cena(t):
         if n == 0: im = camera(foto(f'turbo/{int(round(t * FPS)) % 10:04d}.jpg'), sai(u, 2), 1.20, 1.06, (.56, .5))
         if n == 1: im = camera(foto(FT + 'foto_diagnostico_eletronico.jpg'), u, 1.05, 1.14, (.36 if V else .42, .5), (-34, 6), 'foto_diagnostico_eletronico', (.03, 0))
         if n == 2: im = camera(foto(FT + 'foto_injecao_diesel.jpg'), u, 1.10, 1.10, (.52, .5), (54, 0), 'foto_injecao_diesel', (.08, 0))
-        if n == 3: im = camera(foto(FT + 'foto_sistema_de_freio.jpg'), u, 1.02, 1.12, (.56 if V else .5, .5), (-40, 14), 'foto_sistema_de_freio')
+        if n == 3: im = camera(foto(FT + 'foto_sistema_de_freio.jpg'), u, 1.02, 1.12, (.56 if V else .5, .5), (-14, 5), 'foto_sistema_de_freio', (-.03, 0))
         F = corte(quadro_foto(im), t - t0) * sombra('canto'); linha(F, t, ((rot, MN),), 27, MX, YL - 6, t0 + .02, t0 + 4 * B, OURO, .14)
         return titulo(F, t, TT + .18, TO, ((('Medir antes', LV),), (('de trocar', SB),)), 84 if not V else 88)
     if t < TA:
         L = (((('Do turbo ao módulo', LV),), (('eletrônico, ', LV), ('no mesmo lugar', SB))) if not V else ((('Do turbo ao', LV),), (('módulo eletrônico,', LV),), (('no mesmo lugar', SB),)))
-        if t < TV: c = peca('oficina'); g = dict(resto=.35 + .65 * sua(lim(t, TO, TO + 2 * B)), teto2=acende(t, TO), teto1=acende(t, TO + B), teto3=acende(t, TO + 2 * B)); im = camera(c.quadro(g), (t - TO) / (TV - TO), 1.00, 1.10, (.5, .52), (0, 0), 'foto_oficina_organizada'); F = quadro_foto(im)
+        if t < TV: c = peca('oficina'); g = dict(resto=.35 + .65 * sua(lim(t, TO, TO + 2 * B)), teto2=acende(t, TO), teto1=acende(t, TO + B), teto3=acende(t, TO + 2 * B)); im = camera(c.quadro(g), (t - TO) / (TV - TO), 1.00, 1.10, (.60 if V else .5, .52), (0, 0), 'foto_oficina_organizada'); F = quadro_foto(im)
         else: im = camera(foto(FT + 'foto_veiculo_em_manutencao.jpg'), (t - TV) / (TA - TV), 1.03, 1.10, (.66 if V else .56, .5), (-46, 0), 'foto_veiculo_em_manutencao', (.04, 0)); F = corte(quadro_foto(im), t - TV)
         return titulo(F * sombra('canto'), t, TO + 2.4 * B, TA, L, 64 if not V else 66)
     if t < TJ:
@@ -268,6 +269,9 @@ if __name__ == '__main__':
         ts = [float(x) for x in sys.argv[5:]]; e = 480 / W if not V else 300 / W; c = 4 if not V else 7; w, h = int(W * e), int(H * e); S = np.zeros(((len(ts) + c - 1) // c * (h + 6), c * (w + 6), 3), np.uint8) + 60
         for i, t in enumerate(ts): y, x = divmod(i, c); S[y * (h + 6):y * (h + 6) + h, x * (w + 6):x * (w + 6) + w] = cv2.resize(quadro(round(t * FPS)), (w, h), interpolation=cv2.INTER_AREA)
         Image.fromarray(S).save(saida, quality=88)
+    elif modo == 'capa':                                                   # imagem de capa: o M com os faróis acesos e o nome
+        F = peca('abre').quadro(3.84); L = Logo(*((800, 1400) if V else (660, 940)), 'mecatec_tipografico_institucional_metalico'); C, _ = L.camada(1.); F *= 1 - .88 * np.exp(-((YY - L.cy) / (150 if V else 105)) ** 4)[..., None]; F = F * (1 - C[..., 3:]) + C[..., :3] * 1.08
+        Image.fromarray((np.clip(F * 255 + RU[:H, :W], 0, 255) + .5).astype(np.uint8)).save(saida, quality=94)
     elif modo == 'trecho': trecho(int(sys.argv[5]), int(sys.argv[6]), saida)
     else:
         n = round(FIM * FPS); cortes = [0, round(5.6 * FPS), round(TB * FPS), round(TT * FPS), round(TO * FPS), round(TJ * FPS), round(TF0 * FPS), round(TS * FPS), n]; T = [(cortes[i], cortes[i + 1]) for i in range(len(cortes) - 1)]; T.sort(key=lambda x: -(x[1] - x[0])); arq = lambda a: f'{saida}.{a:05d}.mkv'; viv = []; fila = list(T)
