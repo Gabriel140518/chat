@@ -213,6 +213,27 @@ test('Trocar de campo depressa não joga o número no campo errado', async ({ ap
   }
 })
 
+test('Digitar assim que toca no campo não perde o primeiro algarismo', async ({ app: { pagina: p } }) => {
+  await comecarOrcamento(p)
+  await p.getByLabel('Buscar peça').fill('Óleo digitado depressa')
+  await p.getByRole('button', { name: 'Usar “Óleo digitado depressa”' }).click()
+  const folha = p.getByRole('dialog')
+  // A primeira tecla chega antes de o próximo quadro ser desenhado, como em um iPhone lento.
+  const digitarDepressa = async (rotulo: string, primeira: string, resto: string) => {
+    await folha.getByLabel(rotulo, { exact: true }).evaluate((campo, tecla) => new Promise<void>((pronto) => {
+      ;(campo as HTMLElement).focus()
+      document.execCommand('insertText', false, tecla)
+      requestAnimationFrame(() => requestAnimationFrame(() => pronto()))
+    }), primeira)
+    await p.keyboard.type(resto)
+  }
+  await digitarDepressa('Quantidade', '4', ',5')
+  await digitarDepressa('Preço unitário', '5', '290')
+  await expect(folha.getByLabel('Quantidade', { exact: true })).toHaveValue('4,5')
+  await expect(folha.getByLabel('Preço unitário')).toHaveValue('52,90')
+  await expect(folha).toContainText('238,05')
+})
+
 test('A senha volta a ser pedida depois do tempo fora, sem perder o que estava aberto', async ({ app: { pagina: p, ir } }) => {
   await ir('/configuracoes/seguranca')
   await criarSenha(p, '2580')
@@ -257,7 +278,7 @@ test('Texto colado do documento preenche a empresa, e nada é gravado sem confir
   await expect(cnpj).toHaveValue('40.057.463/0001-04')
 })
 
-test('Leitor de fotos funciona sem internet depois do primeiro uso', async ({ app: { pagina: p, ir, internet }, context }) => {
+test('Leitor de fotos funciona sem internet depois do primeiro uso', async ({ app: { pagina: p, ir, internet } }) => {
   test.slow()
   const ler = async () => {
     await p.getByLabel('Documento da empresa').setInputFiles(path.join(import.meta.dirname, 'documentos', 'ccmei-ficticio.png'))
@@ -267,7 +288,6 @@ test('Leitor de fotos funciona sem internet depois do primeiro uso', async ({ ap
   await ir('/configuracoes/empresa')
   await ler()
   await internet(false)
-  await context.setOffline(true)
   await p.reload()
   await ler()
 })

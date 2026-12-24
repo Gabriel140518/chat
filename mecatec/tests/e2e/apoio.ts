@@ -9,23 +9,31 @@ export interface Aplicativo {
   endereco: string
   /** Vai para uma tela sem recarregar o aplicativo. */
   ir: (rota: string) => Promise<void>
+  /** Corta ou religa a conexão, como um iPhone sem sinal. */
   internet: (ligada: boolean) => Promise<void>
   publicarVersao: (versao: number) => Promise<void>
 }
 
+/** Páginas cuja conexão o próprio teste cortou. */
+const semConexao = new WeakSet<Page>()
+
 export const test = base.extend<{ app: Aplicativo; erros: string[] }>({
   /** Qualquer erro no console reprova o teste. */
   erros: [
-    async ({ page }, usar) => {
+    async ({ page, browserName }, usar) => {
       const erros: string[] = []
-      page.on('console', (m) => m.type() === 'error' && erros.push(m.text()))
+      page.on('console', (m) => {
+        // O WebKit registra no console cada pedido que falha por falta de conexão.
+        const esperado = browserName === 'webkit' && semConexao.has(page) && m.text().startsWith('Failed to load resource')
+        if (m.type() === 'error' && !esperado) erros.push(`${m.text()} ${m.location().url}`.trim())
+      })
       page.on('pageerror', (e) => erros.push(e.stack ?? e.message))
       await usar(erros)
       expect(erros, 'erros no console').toEqual([])
     },
     { auto: true },
   ],
-  app: async ({ page, baseURL, request }, usar) => {
+  app: async ({ page, context, browserName, baseURL, request }, usar) => {
     // Endereço novo a cada execução: o servidor pode ter ficado ligado desde a rodada anterior.
     const nome = `t-${crypto.randomUUID().slice(0, 13)}`
     const endereco = `${baseURL}${nome}/`
@@ -39,7 +47,13 @@ export const test = base.extend<{ app: Aplicativo; erros: string[] }>({
       pagina: page,
       endereco,
       ir: (rota) => page.evaluate((r) => void (location.hash = r), rota),
-      internet: async (ligada) => void (await controlar(`ligado=${ligada ? 'sim' : 'nao'}`)),
+      internet: async (ligada) => {
+        semConexao[ligada ? 'delete' : 'add'](page)
+        await controlar(`ligado=${ligada ? 'sim' : 'nao'}`)
+        // No WebKit, o modo offline do Playwright recusa até a página que o Service Worker
+        // entrega do aparelho. Lá, vale só o servidor fora do ar, que é a falha real.
+        if (browserName === 'chromium') await context.setOffline(!ligada)
+      },
       publicarVersao: async (versao) => void (await controlar(`versao=${versao}`)),
     })
   },

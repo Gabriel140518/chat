@@ -40,11 +40,19 @@ export function irParaErro() {
 }
 
 /**
- * O iPhone posiciona o cursor depois do foco, então o ajuste espera o quadro seguinte.
- * Selecionar texto também puxa o foco: se a pessoa já foi para outro campo, não mexe.
+ * O iPhone posiciona o cursor depois do foco, então o ajuste se repete no quadro seguinte.
+ * Se até lá a pessoa trocou de campo ou começou a digitar, não mexe: selecionar de novo
+ * puxaria o foco, ou faria a segunda tecla apagar a primeira.
  */
 function aoFocar(campo: HTMLInputElement, ajustar: (campo: HTMLInputElement) => void) {
-  requestAnimationFrame(() => document.activeElement === campo && ajustar(campo))
+  let digitou = false
+  const marcar = () => (digitou = true)
+  campo.addEventListener('input', marcar, { once: true })
+  ajustar(campo)
+  requestAnimationFrame(() => {
+    campo.removeEventListener('input', marcar)
+    if (!digitou && document.activeElement === campo) ajustar(campo)
+  })
 }
 const selecionarTudo = (campo: HTMLInputElement) => campo.select()
 /** O cursor sempre no fim: os números entram pela direita. */

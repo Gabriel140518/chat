@@ -255,13 +255,14 @@ test('13. Recuperação do histórico', async ({ app: { pagina: p, ir, endereco 
   await esperarReais(p.locator('[data-teste="valor-orcado"]'), 'R$ 1.300,00')
 })
 
-test('14. Funcionamento offline', async ({ app: { pagina: p, internet, ir, endereco }, context }) => {
+test('14. Funcionamento offline', async ({ app: { pagina: p, internet, ir, endereco } }) => {
   await p.waitForFunction(() => navigator.serviceWorker.controller)
   await internet(false)
-  await context.setOffline(true)
   await p.goto('about:blank')
   await p.goto(endereco)
   await expect(p.getByRole('button', { name: 'NOVO ORÇAMENTO', exact: true })).toBeVisible()
+  // A página veio da cópia guardada no aparelho, não do cache comum do navegador.
+  expect(await p.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
   await orcamentoPronto(p, 'Eva Sem Internet')
 
   // Consulta e catálogo também funcionam depois de fechar e abrir de novo.
