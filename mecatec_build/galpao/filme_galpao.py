@@ -15,7 +15,7 @@ def cartao(t):
     global LG
     if LG is None: LG = logo()
     k = sua(lim(t, T1, T1 + .9)); base = np.empty((H, W, 3), np.float32); base[:] = PRETO; g = np.exp(-(((XX - W / 2) / (W * .45)) ** 2 + ((YY - H * .46) / (H * .42)) ** 2)); base += (g * .035)[..., None] * np.float32([1, .97, .92]); h, w = LG.shape[:2]; y0 = int(H * .46 - h / 2); x0 = (W - w) // 2; a = LG[..., 3:] * sua(lim(t, T1 + .55, T1 + 1.25)); base[y0:y0 + h, x0:x0 + w] = base[y0:y0 + h, x0:x0 + w] * (1 - a) + LG[..., :3] * a
-    px = 38 if not V else 44; base = linha(base, t, (('Precisão e excelência automotiva', LV),), px, W / 2, y0 + h + (70 if not V else 90), T1 + 1.25, cor=PRATA_C, centro=True); base = linha(base, t, (('Imagens em simulação 3D', 'Inter-400'),), 21 if not V else 26, W / 2, H * (.915 if not V else .90), T1 + 1.7, cor=PRATA, centro=True, a=.75); return base, k
+    px = 38 if not V else 44; base = linha(base, t, (('Precisão e excelência automotiva', LV),), px, W / 2, y0 + h + (70 if not V else 90), T1 + 1.25, cor=PRATA_C, centro=True); base = linha(base, t, (('Imagens em simulação 3D', 'Inter-400'),), 21 if not V else 26, W / 2, H * (.890 if not V else .885), T1 + 1.7, cor=PRATA, centro=True, a=.80); base = linha(base, t, (('Trilha: The Complex, Kevin MacLeod (incompetech.com), CC BY 4.0', 'Inter-400'),), 17 if not V else 22, W / 2, H * (.918 if not V else .905), T1 + 1.8, cor=PRATA, centro=True, a=.62); return base, k
 def legenda(F, t, t0, t1, forte, fino=None, x=None, y=None, px=62):
     """Título com filete dourado; degradê escuro atrás garante a leitura."""
     if not t0 <= t < t1: return F
@@ -28,14 +28,14 @@ def legenda(F, t, t0, t1, forte, fino=None, x=None, y=None, px=62):
 def quadro(i, pasta):
     t = i / FPS
     if i < NV:
-        m = le(f'{pasta}/{i:04d}.exr'); m = np.clip(np.nan_to_num(m), 0, 60); m = m if m.shape[0] == H else cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC); q = cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA); ex = R[i, 6]; hi = np.clip(q * 2 ** ex - 1.15, 0, 10); gl = .050 * cv2.GaussianBlur(hi, (0, 0), 3) + .040 * cv2.GaussianBlur(hi, (0, 0), 14) + .028 * cv2.GaussianBlur(hi, (0, 0), 42) * np.float32([1, .93, .82]); m = m + cv2.resize(gl, (W, H), interpolation=cv2.INTER_LINEAR) / 2 ** ex
+        m = le(f'{pasta}/{i:04d}.exr'); m = np.clip(np.nan_to_num(m), 0, 60); m = m if m.shape[0] == H else cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC); q = cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA); ex = R[i, 6]; hi = np.clip(q * 2 ** ex - 1.15, 0, 10); gl = .060 * cv2.GaussianBlur(hi, (0, 0), 3) + .055 * cv2.GaussianBlur(hi, (0, 0), 12) + .040 * cv2.GaussianBlur(hi, (0, 0), 38) * np.float32([1, .93, .82]); m = m + cv2.resize(gl, (W, H), interpolation=cv2.INTER_LINEAR) / 2 ** ex
         F = revela((m * np.float32([1.015, 1., .985])).astype(np.float32), ex); b = cv2.GaussianBlur(F, (0, 0), 1.3); F = np.clip(F + .38 * (F - b), 0, 1); l = F.mean(-1, keepdims=True); F = np.clip(l + (F - l) * 1.10, 0, 1); F = np.clip(F + .030 * np.sin((F - .5) * 2 * np.pi), 0, 1) * VIN; F = np.clip(F + (GR[i % 6] * .0095)[..., None] * (.35 + .65 * (1 - np.abs(2 * l - 1))), 0, 1).astype(np.float32); F *= np.float32(sua(lim(t, 0, .55)))
         F = legenda(F, t, 1.1, 5.0, 'Por dentro da MECATEC'); F = legenda(F, t, 9.9, 13.7, 'Gasolina e diesel leve', 'Do carro popular à picape'); F = legenda(F, t, 15.5, 18.7, 'Espaço amplo', 'Trabalho à vista'); F = legenda(F, t, 21.7, 24.9, 'Opala SS')
     else: F = np.zeros((H, W, 3), np.float32)
     if t >= T1: C, k = cartao(t); F = F * (1 - k) + C * k
     if i > NT - 14: F = F * lim(NT - 1 - i, 0, 12)
     return (np.clip(F, 0, 1) * 255 + .5).astype(np.uint8)
-def trecho(a): ini, fim, pasta, arq = a; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-crf', '8', '-pix_fmt', 'yuv444p', arq], stdin=subprocess.PIPE); [p.stdin.write(quadro(i, pasta).tobytes()) for i in range(ini, fim)]; p.stdin.close(); p.wait(); return arq
+def trecho(a): ini, fim, pasta, arq = a; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '6', '-pix_fmt', 'yuv444p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', arq], stdin=subprocess.PIPE); [p.stdin.write(quadro(i, pasta).tobytes()) for i in range(ini, fim)]; p.stdin.close(); p.wait(); return arq
 if __name__ == '__main__':
     pasta, cmd, saida = A_[1], A_[2], A_[3]
     if cmd == 'folha':

@@ -32,7 +32,7 @@ def ondulada(m, x0, z0, x1, z1, ya, yb, passo=.25, alt=.038, ns=8, baixo=False):
         for (a, ha), (b, hb) in zip(pr[:-1], pr[1:]):
             A = A3(x0, ya + (i + a) * p, z0) + no * ha * alt; B = A3(x0, ya + (i + b) * p, z0) + no * hb * alt; P = np.concatenate([np.stack([A + g * u, B + g * u]) for u in k]); j = np.arange(ns) * 2; F = np.stack([j, j + 1, j + 3, j + 2], 1); v = np.cross(P[1] - P[0], P[2] - P[0])[2] > 0; F = F if v != baixo else F[:, ::-1]
             poe(m, P, F, np.stack([np.repeat(k, 2) * np.linalg.norm(g) / 3, P[:, 1] / 3], 1))
-def parede(m, o, d, comp, alt, buracos, uv0=0., esp=.35, z0=0.):
+def parede(m, o, d, comp, alt, buracos, uv0=0., esp=.19, z0=0.):
     """Parede com vãos: o origem, d direção horizontal (normal = d x z)."""
     us = sorted({0., comp, *[b[k] for b in buracos for k in (0, 1)]}); zs = sorted({z0, alt, *[b[k] for b in buracos for k in (2, 3)]}); d = A3(*d)
     for a, b in zip(us[:-1], us[1:]):
