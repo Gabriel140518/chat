@@ -37,14 +37,27 @@ def bone_geo(mt, mb, O, face='simbolo'):
         for i in range(nseg): V.append(forma(2 * math.pi * i / nseg, j / nz * .995))
     for j in range(nz):
         for i in range(nseg): a, b_ = j * nseg + i, j * nseg + (i + 1) % nseg; F.append((a, b_, b_ + nseg, a + nseg))
-    cp = malha('copa', V, F, mt, True); cp.modifiers.new('s', 'SOLIDIFY').thickness = .02; cp.modifiers.new('ss', 'SUBSURF').render_levels = 1
+    cp = malha('copa', V, F, mt, True); uv = cp.data.uv_layers.new()
+    for pol in cp.data.polygons:
+        i0 = pol.vertices[0] % nseg
+        for l in pol.loop_indices: k = cp.data.loops[l].vertex_index; i = k % nseg; uv.data[l].uv = ((nseg if i == 0 and i0 == nseg - 1 else i) / nseg * 6, k // nseg / nz * 1.6)
+    cp.modifiers.new('s', 'SOLIDIFY').thickness = .02; cp.modifiers.new('ss', 'SUBSURF').render_levels = 1
     ct = torno('corte', [(0, -.2), (.34, -.2), (.34, .2), (0, .2)], None, 48); ct.scale = (1, 1, 6); ct.rotation_euler = (math.pi / 2, 0, 0); ct.location = (0, 1.5, .02); ct.hide_render = True; bo = cp.modifiers.new('bo', 'BOOLEAN'); bo.object = ct; bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'; ct.scale = (1, 1, 3)
     ti = BB.tubo('tira', [(.80 * math.cos(a) * 1.0, .98 * math.sin(a) * 1.0, .055 - .035 * math.sin(a)) for a in [math.radians(66 + i * 4) for i in range(13)]], 0, mb, perfil=BB.elipse_perfil(.012, .055))
+    def traseira(x, z):
+        a = math.pi / 2
+        for _ in range(14):
+            lo, hi = 0, 1
+            for __ in range(24):
+                md = (lo + hi) / 2; (lo, hi) = (md, hi) if forma(a, md)[2] < z else (lo, md)
+            r_ = math.hypot(*forma(a, lo)[:2]); a = math.pi / 2 - math.asin(max(-1, min(1, x / max(r_ * .92, .01))))
+        return forma(a, lo)
+    BB.tubo('vies', [traseira(.336 * math.cos(math.radians(f)), .03 + .336 * math.sin(math.radians(f))) for f in range(4, 177, 6)], 0, mb, perfil=BB.elipse_perfil(.020, .030))
     # aba
     V, F = [], []; na, nr = 60, 18
     for j in range(nr + 1):
         for i in range(na + 1):
-            a = math.pi + (i / na) * math.pi; a = math.pi * 1.5 + (i / na - .5) * math.radians(148); s = j / nr; u = (i / na - .5) * 2; bx, by = .80 * math.cos(a), .98 * math.sin(a); al = .78 * (1 - abs(u) ** 2.6) ** .55; x = bx * (1 + .03 * s) ; y = by - al * s; z = .035 - .035 * math.sin(a) - .10 * s * (1 - u * u) - .30 * (x / .8) ** 2 * (.35 + .65 * s) + .10 * (1 - u * u) * math.sin(s * math.pi) * .4; V.append((x, y, z))
+            a = math.pi + (i / na) * math.pi; a = math.pi * 1.5 + (i / na - .5) * math.radians(148); s = j / nr; u = (i / na - .5) * 2; bx, by = .80 * math.cos(a), .98 * math.sin(a); al = .78 * (1 - abs(u) ** 2.6) ** .55; x = bx * (1 + .03 * s) ; y = by - al * s; tp = max(0, 1 - abs(u) ** 2.6) ** .55; z = .014 - .035 * math.sin(a) - .09 * s * (1 - u * u) - .38 * (x / .8) ** 2 * s * tp ** .5 + .045 * (1 - u * u) * math.sin(s * math.pi); V.append((x, y, z))
     for j in range(nr):
         for i in range(na): k = j * (na + 1) + i; F.append((k, k + 1, k + na + 2, k + na + 1))
     ab = malha('aba', V, F, mb, True); s = ab.modifiers.new('s', 'SOLIDIFY'); s.thickness = .035; s.offset = 0; ab.modifiers.new('ss', 'SUBSURF').render_levels = 2
@@ -52,7 +65,7 @@ def bone_geo(mt, mb, O, face='simbolo'):
     borda = [Vector(V[int(nr * .97) * (na + 1) + i]) for i in range(2, na - 1)]; 
     for k_, (fr, mm) in enumerate([(.93, O), (.80, mt), (.67, mt), (.54, mt)]):
         j = int(nr * fr); q = [Vector(V[j * (na + 1) + i]) + Vector((0, 0, .021)) for i in range(3, na - 2)]; c = BB.tubo('pe', [tuple(p) for p in q], .0042, mm)
-    torno('botao', arred([(0, 0), (.075, 0), (.07, .03), (0, .045)], [0, .01, .02, 0]), O).location = (0, 0, 1.005)
+    torno('botao', arred([(0, 0), (.075, 0), (.07, .03), (0, .045)], [0, .01, .02, 0]), O).location = (0, 0, .972)
     for i in range(6):
         a = math.pi / 3 * i; p = Vector(forma(a, .66)); o = torno('ilhos', [(.018, 0), (.034, 0), (.034, .012), (.018, .012)], mt, 32); o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((math.cos(a) * .7, math.sin(a) * .7, .75)).to_track_quat('Z', 'Y')
     # bordado frontal aplicado sobre a curvatura
@@ -76,10 +89,13 @@ def bone_geo(mt, mb, O, face='simbolo'):
     return [o for o in D.objects if o not in ant]
 def bone():
     limpar(); BB.bancada('#1B1D21', .6); BB.luzes(1.35); BB.fundo_luz(k=240, z=1.6)
-    sarja = mat('sj', '#0D0E10', .85, sheen=.12)
-    for mm, e in ((sarja, 90),): 
-        t = no(mm, 'ShaderNodeTexWave'); t.inputs['Scale'].default_value = 26; tc = no(mm, 'ShaderNodeTexCoord'); mp = no(mm, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (.3, .8, .7); lig(mm, tc.outputs['Object'], mp.inputs[0]); lig(mm, mp.outputs[0], t.inputs['Vector']); bp = no(mm, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .10; bp.inputs['Distance'].default_value = .004; lig(mm, t.outputs[0], bp.inputs['Height']); lig(mm, bp.outputs[0], bsdf(mm).inputs['Normal'])
+    sarja = mat('sj', '#0E0F12', .85, sheen=.14); tw = no(sarja, 'ShaderNodeTexWave'); tw.inputs['Scale'].default_value = 24; tc = no(sarja, 'ShaderNodeTexCoord'); mp = no(sarja, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(38)); lig(sarja, tc.outputs['UV'], mp.inputs[0]); lig(sarja, mp.outputs[0], tw.inputs['Vector']); bp = no(sarja, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .16; bp.inputs['Distance'].default_value = .004; lig(sarja, tw.outputs[0], bp.inputs['Height']); lig(sarja, bp.outputs[0], bsdf(sarja).inputs['Normal'])
     gf = ruido(mat('gf', '#16181C', .8, sheen=.12), 260, .2, .003); O = ruido(mat('oo', '#C6A66A', .5), 100, .3, .003)
-    a = bone_geo(sarja, gf, O); BB.girar(a, math.radians(-26), (-1.05, -.2, .12)); b = bone_geo(sarja, gf, O); BB.girar(b, math.radians(152), (1.25, .55, .12))
-    camera((0, -10.4, 2.3), (-.02, 0, .50), 80, 5.6, (-.9, -.9, .5)); render('03_UNIFORMES/mockup_bone.jpg', 1800, 1200)
+    def apoia(objs, ang, x, y):
+        """Inclina o bone ate a aba e a nuca tocarem a mesa ao mesmo tempo, como na vida real."""
+        pts = {n: [v.co.copy() for o in objs if o.name.startswith(n) for v in o.data.vertices] for n in ('aba', 'copa')}; g = lambda th, n: min(p.y * math.sin(th) + p.z * math.cos(th) for p in pts[n]); lo, hi = math.radians(-25), 0
+        for _ in range(40): md = (lo + hi) / 2; lo, hi = (md, hi) if g(md, 'aba') > g(md, 'copa') else (lo, md)
+        p = add(D.objects.new('bone', None)); [setattr(o, 'parent', p) for o in objs if o.parent is None]; p.rotation_euler = (lo, 0, ang); p.location = (x, y, -min(g(lo, 'aba'), g(lo, 'copa')) + .022); print('inclinacao', round(math.degrees(lo), 1))
+    apoia(bone_geo(sarja, gf, O), math.radians(-30), -.98, -.05); apoia(bone_geo(sarja, gf, O), math.radians(150), 1.28, .62)
+    camera((0, -10.4, 2.5), (-.06, 0, .56), 74, 5.6, (-.9, -.9, .6)); render('03_UNIFORMES/mockup_bone.jpg', 1800, 1200)
 if __name__ == '__main__': executar(dict(bordado=bordado, bone=bone))

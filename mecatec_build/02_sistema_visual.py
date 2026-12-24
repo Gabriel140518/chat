@@ -23,10 +23,11 @@ for n, (t, _) in icones.ICONES.items():
         if suf != 'mono': cairosvg.svg2png(s.encode(), write_to=str(E_ / 'ICONES_PNG' / f'{n}_{suf}.png'), output_width=512)
 # grafismos
 def w(nome, a, px=2400): (E_ / 'GRAFISMOS' / f'{nome}.svg').write_text(a.svg()); a.png(E_ / 'GRAFISMOS' / f'{nome}.png', px)
-a = Arte('Padrao de simbolos', 400, 250, 0, COR['preto']); a.el += padrao(400, 250, 26, '#111216'); w('padrao_simbolos', a)
-a = Arte('Facetas 1:4', 400, 225, 0, COR['preto']); facetas(a, '#0D0E11', '#131519', COR['dourado_escuro'], larg=.5); w('facetas_1x4', a)
-a = Arte('Fundo cantoneira', 400, 225, 0, COR['preto']); a.poli('#111317', (0, 0), (120, 0), (63.75, 225), (0, 225)); a.poli(COR['dourado_escuro'], (120, 0), (120.6, 0), (64.35, 225), (63.75, 225)); a.poli('#111317', (400, 0), (336, 0), (279.75, 225), (400, 225)); a.poli(COR['dourado_escuro'], (336, 0), (336.6, 0), (280.35, 225), (279.75, 225)); w('fundo_duplo_1x4', a)
+a = Arte('Padrao de simbolos', 400, 250, 0, COR['preto']); a.el += padrao(400, 250, 26, '#17191D'); w('padrao_simbolos', a)
+a = Arte('Facetas 1:4', 400, 225, 0, COR['preto']); facetas(a, '#101215', '#1B1E23', COR['dourado'], larg=.5); w('facetas_1x4', a)
+a = Arte('Fundo cantoneira', 400, 225, 0, COR['preto']); a.poli(COR['grafite'], (0, 0), (120, 0), (63.75, 225), (0, 225)); a.poli(COR['dourado'], (120, 0), (120.6, 0), (64.35, 225), (63.75, 225)); a.poli(COR['grafite'], (400, 0), (336, 0), (279.75, 225), (400, 225)); a.poli(COR['dourado'], (336, 0), (336.6, 0), (280.35, 225), (279.75, 225)); w('fundo_duplo_1x4', a)
 a = Arte('Assinatura dos farois', 200, 40, 0); a.farois(100, 4, 180, COR['dourado'], 3); w('farois_dourado', a)
 a = Arte('Regua tecnica', 200, 12, 0)
-for i in range(101): h = 8 if i % 10 == 0 else 5 if i % 5 == 0 else 3; a.ret(i * 2 - .06, 0, i * 2 + .06, h, COR['dourado'] if i == 50 else COR['prata'])
+for i in range(101): h = 8 if i % 10 == 0 else 5 if i % 5 == 0 else 3; a.ret(i * 1.98 + .85, 0, i * 1.98 + 1.15, h,   # traco de 0,30 mm: acima do minimo de impressao
+           COR['dourado'] if i == 50 else COR['prata'])
 w('regua_tecnica', a)
