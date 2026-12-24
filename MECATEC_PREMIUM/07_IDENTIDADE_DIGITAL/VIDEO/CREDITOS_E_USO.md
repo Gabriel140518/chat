@@ -5,14 +5,14 @@
 |---|---|
 | `MECATEC_video_horizontal_1920x1080.mp4` | YouTube, site, TV da recepção, apresentação |
 | `MECATEC_video_vertical_1080x1920.mp4` | Reels, Stories, TikTok |
-| `MECATEC_galpao_horizontal_1920x1080.mp4` | Galpão: abertura da marca, closes e voo de drone. YouTube, site, TV da recepção |
-| `QUADROS_GALPAO/` | Sete quadros do voo e oito closes, sem legenda, para publicação ou estudo |
+| `MECATEC_galpao_horizontal_1920x1080.mp4` | Galpão: abertura da marca, voo de drone, closes e cenas de mãos no final. YouTube, site, TV da recepção |
+| `QUADROS_GALPAO/` | Sete quadros do voo e oito closes, sem legenda, para publicação ou estudo. `galpao_maos.jpg` sai de um clipe de banco de vídeo: só referência do roteiro, não publique avulso |
 | `roteiro_para_filmar_a_oficina_real.pdf` | Como gravar as seis tomadas e oito closes no galpão verdadeiro |
 | `..._whatsapp.mp4` | Versões leves, abaixo de 16 MB, para enviar por WhatsApp |
 | `capa_horizontal.jpg`, `capa_vertical.jpg`, `capa_galpao_horizontal.jpg` | Capa da publicação |
 
 ## O que é real e o que é simulado
-* Todas as imagens são simulações em 3D (arte conceitual). Não mostram a oficina, a equipe nem veículos de clientes.
+* As imagens são simulações em 3D (arte conceitual), com uma exceção: as três cenas de mãos no final do vídeo do galpão são filmagens reais de banco de vídeo. Nada mostra a oficina, a equipe, clientes ou veículos de clientes.
 * O ronco não é gravação: é som sintetizado por simulação física de um motor V8 genérico. Não representa nenhum fabricante.
 * Os dados nas telas do aplicativo e do scanner são fictícios.
 * O telefone não aparece no vídeo, porque o número informado ainda precisa ser validado.
@@ -38,8 +38,15 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 
 ## Vídeo do galpão (MECATEC_galpao_horizontal_1920x1080.mp4)
 
-- Imagens: simulação 3D completa (arte conceitual). A abertura é a do vídeo da marca; o voo e os closes foram modelados para este vídeo. O galpão, as medidas, a fachada, a rua, a vizinhança e a posição dos carros foram arbitrados. Não reproduzem a oficina real nem o endereço. O aviso "Imagens em simulação 3D" aparece na tela final: não corte. Ao publicar um dos quadros avulsos, escreva "Imagem em simulação 3D" na legenda.
+- Imagens: simulação 3D (arte conceitual), menos as cenas de mãos descritas abaixo. A abertura é a do vídeo da marca; o voo e os closes foram modelados para este vídeo. O galpão, as medidas, a fachada, a rua, a vizinhança e a posição dos carros foram arbitrados. Não reproduzem a oficina real nem o endereço. O aviso "Imagens ilustrativas: simulação 3D e cenas de banco de vídeo" aparece na tela final: não corte. Ao publicar um dos quadros avulsos, escreva "Imagem em simulação 3D" na legenda.
+- Cenas de mãos (39,4 s a 46,3 s), filmagens reais, sem rosto:
+  - Mãos com graxa: Pexels, cottonbro studio, https://www.pexels.com/video/7568443/
+  - Pano limpando a peça: Pexels, cottonbro studio, https://www.pexels.com/video/7568441/
+  - Aperto de mãos: Mixkit, https://mixkit.co/free-stock-video/hands-of-two-people-shaking-hands-on-a-green-background-28309/
+  - Licenças, consultadas em 24/12/2026. Mixkit: a página do clipe libera uso comercial e pessoal (Mixkit Stock Video Free License). Pexels: uso comercial gratuito, crédito opcional, segundo a busca nas páginas oficiais; a página da licença não abriu para leitura automática, então confirme em https://www.pexels.com/license/ antes de anúncio pago.
+  - Não revenda nem repasse os clipes originais (por isso não estão neste pacote) e não diga que as mãos são da equipe ou de clientes da MECATEC.
+  - O que mudou: enquadramento, cor (uniforme verde virou grafite, amarelo virou dourado) e, no aperto, o fundo verde deu lugar ao galpão em 3D. Nada foi pintado sobre as mãos.
 - Carros: modelados por código, com proporções inspiradas em carros populares, picapes, Kombi e Opala SS. Não têm emblema de montadora, e as placas trazem a palavra MECATEC. A legenda "Opala SS" apenas identifica o carro clássico; não indica parceria com o fabricante.
 - Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
-- Ronco: na abertura, o mesmo V8 simulado do vídeo da marca. No trecho do Opala, seis cilindros em linha, genérico. Os dois vêm de simulação física (engine-sim, licença MIT); nenhum é gravação de um carro real. Turbina, injeção, metal e vento também são sintetizados.
+- Ronco: na abertura, o mesmo V8 simulado do vídeo da marca. No trecho do Opala, seis cilindros em linha, genérico. Os dois vêm de simulação física (engine-sim, licença MIT); nenhum é gravação de um carro real. Turbina, injeção, metal, vento, pano e aperto de mãos também são sintetizados.
 - Este vídeo não usa o modelo "Car Concept".

@@ -57,4 +57,4 @@ O carro esportivo que aparece em algumas imagens é um modelo 3D de terceiro, co
 | `post_01_marca.png`, `story_05_fale_conosco.png` e os modelos editáveis dessas peças | `07_IDENTIDADE_DIGITAL` |
 | `capa_facebook_1702x630.png` | `07_IDENTIDADE_DIGITAL/FACEBOOK` |
 
-O manual, a apresentação e as pranchas de fachada já trazem o crédito impresso. As demais imagens foram modeladas para este projeto e não exigem crédito.
+O manual, a apresentação e as pranchas de fachada já trazem o crédito impresso. As demais imagens foram modeladas para este projeto e não exigem crédito. A exceção são as três cenas de mãos no final do vídeo do galpão, que vêm de bancos de vídeo gratuitos: origem e condições em `07_IDENTIDADE_DIGITAL/VIDEO/CREDITOS_E_USO.md`.

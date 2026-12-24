@@ -1,12 +1,25 @@
 # Estado do trabalho (para a retomada automática)
 
-Situação em 24/12, 13:04 UTC: os pedidos de vídeo foram entregues (Natal v2 e galpão com a abertura da marca, closes e drone). Nada em andamento. O texto abaixo fica como roteiro para refazer ou alterar.
+## Vídeo do galpão v3 (pedido de 24/12, 13:14 UTC): entregue em 24/12, 14:14 UTC
+
+Pedido: a v2 ficou boa, mas o final não deve focar no Opala. No fim, mostrar uma mão suja de graxa limpando uma peça com um pano e depois duas mãos firmando um acordo. Só mãos, nenhum rosto.
+
+Montagem nova (mesma duração, 50,94 s; compassos 0 a 9 iguais à v2; a música esvazia em 10 e 11, cresce em 12 e volta cheia em 13):
+* 10: perfil do Opala no escuro e lanterna no quarto tempo. 11: partida e faróis (meio compasso) e capô (meio). 12: turbina (meio) e injeção (meio).
+* 13: mãos com graxa segurando a peça, três tempos (Pexels 7568443). Depois, três tempos de pano limpando o comando de válvulas (Pexels 7568441).
+* 14,5: aperto de mãos (Mixkit 28309, fundo verde trocado pelo galpão desfocado, quadro 226 do voo). As palmas se encontram no compasso 15 (44,015 s, quadro 28 da pasta aperto); um tempo depois, close das mãos firmes (do quadro 57 em diante). Os quadros 43 a 53 do clipe cortam o topo das mãos: não usar. 16 e 17: assinatura.
+
+Para refazer: 1) `galpao/maos.sh <pasta S>` extrai os quadros dos clipes para `$S/galpao/maos` (clipes em `$S/maos/clip`, fora do repositório porque a licença não permite redistribuir o arquivo bruto). 2) `galpao/maos.py` faz recorte e cor. 3) apagar em `$S/galpao/premium_h.mkv.partes` só as partes alteradas (cada uma tem 24 quadros, numerada pelo primeiro) e montar com `filme_premium.py h $S filme $S/galpao/premium_h.mkv`. 4) `som_premium.py` e `finaliza_premium.sh`. 5) conferir cortes, batidas, volume e folha de quadros antes de enviar.
+
+## Situação anterior
+
+Situação em 24/12, 13:04 UTC: os pedidos de vídeo foram entregues (Natal v2 e galpão com a abertura da marca, closes e drone). O texto abaixo fica como roteiro para refazer ou alterar.
 
 Pendências do projeto: versão vertical da nova montagem do galpão (faltam voo e closes verticais), fotos das páginas 1, 5 e 25 do manual em 300 dpi, e respostas do cliente sobre telefone (12 dígitos), CNPJ e o uso de "Oficina Automotiva Premium" na fachada.
 
 ## Montagem do vídeo do galpão (a de voo único foi descartada)
 
-A 24 quadros por segundo e 104 bpm (compasso de 2,308 s, compasso 0 em 9,40 s), cerca de 51 s:
+Do compasso 10 em diante vale a montagem v3, descrita no topo. A 24 quadros por segundo e 104 bpm (compasso de 2,308 s, compasso 0 em 9,40 s), cerca de 51 s:
 * 0 a 14 s: abertura e formação do logotipo iguais às do vídeo da marca (`video/filme.py`).
 * Compasso 2: farol do Opala acende, grade SS, roda. 3 a 5: drone do alto até o portão. 6: soquetes, engrenagens, freio, chaves. 7 e 8: interior. 9: vista de cima. 10: turbina e injeção. 11: perfil do Opala no escuro. 12 e 13: lanterna, frente com faróis acendendo, capô. 14 e 15: drone desce até o Opala. 16 e 17: assinatura.
 

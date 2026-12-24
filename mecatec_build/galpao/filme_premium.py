@@ -1,12 +1,12 @@
-"""Montagem premium do galpão: abertura da marca, closes em estúdio e voo de drone, com cortes no compasso (24 quadros por segundo, 104 bpm).
+"""Montagem premium do galpão: abertura da marca, closes em estúdio, voo de drone e cenas reais de mãos, com cortes no compasso (24 quadros por segundo, 104 bpm).
 uso: filme_premium.py h|v <pasta de trabalho> folha <saida.jpg> t1 t2 ... | filme <saida.mkv> [t inicial t final] | capa <saida.jpg> <t> | faltam
-A pasta de trabalho tem video/ (passes da abertura e ronco.json), galpao/h (voo) e galpao/det/q (closes). Close que ainda não foi renderizado é interpolado dos vizinhos."""
+A pasta de trabalho tem video/ (passes da abertura e ronco.json), galpao/h (voo), galpao/det/q (closes) e galpao/maos (cenas reais, ver maos.sh). Close que ainda não foi renderizado é interpolado dos vizinhos."""
 import sys, os, subprocess, functools; from pathlib import Path
 A_ = sys.argv[1:]; S = Path(A_[1]); AQ = Path(__file__).resolve(); sys.path[:0] = [str(AQ.parent), str(AQ.parents[1] / 'video')]; sys.argv = ['x', A_[0], str(S / 'video')]
 import numpy as np, cv2, filme as F_; from filme import W, H, V, XX, YY, B, bar, TT, lim, sua, sai, linha, poe, glifo, le, revela, corte, sombra, PRETO, PRATA, PRATA_C, OURO, BRANCO, LV, SB, MN, IN, MX, YL, YT
-import voo, tempo; from PIL import Image
+import voo, tempo, maos; from PIL import Image
 FPS = 24; F_.TL, F_.FIM = bar(16), bar(18); FIM = bar(18); NT = round(FIM * FPS); Q = S / 'galpao/det/q'; f_ = 1 / FPS
-R = voo.rota(V); VO = tempo.Tempo(str(S / ('galpao/v' if V else 'galpao/h')), R, W, H)
+R = voo.rota(V); VO = tempo.Tempo(str(S / ('galpao/v' if V else 'galpao/h')), R, W, H); maos.PASTA = S / 'galpao/maos'; maos.FUNDO = lambda: VO.limpo(226)[0]
 RG = np.random.default_rng(1); GR = [cv2.GaussianBlur(RG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), .75) for _ in range(6)]; GR = [g / g.std() for g in GR]; RQ = np.hypot((XX - W / 2) / (W * .60), (YY - H / 2) / (H * .60))
 # ------------------------------------------------ roteiro: (início, fim, tipo, dados)
 P_FAROL, P_TRAS = 9 * f_, 10 * f_                                         # quadros no escuro antes de a lâmpada acender no tempo forte
@@ -15,8 +15,8 @@ PLANOS = [(0, TT - P_FAROL, 'abertura', None), (TT - P_FAROL, b_(2, 2), 'close',
     (b_(3), b_(6), 'voo', [(0, 2), (4, 74), (7, 122), (9, 158), (10, 180), (11, 203), (12, 222)]),
     (b_(6), b_(6, 1), 'close', 'soquetes'), (b_(6, 1), b_(6, 2), 'close', 'engrenagens'), (b_(6, 2), b_(6, 3), 'close', 'freio'), (b_(6, 3), b_(7), 'close', 'chaves'),
     (b_(7), b_(10), 'voo', [(0, 226), (3, 262), (6, 300), (8, 334), (9, 356), (12, 418)]),
-    (b_(10), b_(10, 2), 'close', 'turbo'), (b_(10, 2), b_(11), 'close', 'injecao'), (b_(11), b_(12) - P_TRAS, 'close', 'perfil'), (b_(12) - P_TRAS, b_(12, 2), 'close', 'tras'), (b_(12, 2), b_(13, 2), 'close', 'frente'), (b_(13, 2), b_(14), 'close', 'capo'),
-    (b_(14), b_(16), 'voo', [(0, 515), (2, 556), (4, 592), (6, 616), (8, 632)]), (b_(16), FIM, 'assinatura', None)]
+    (b_(10), b_(10, 3) - P_TRAS, 'close', 'perfil'), (b_(10, 3) - P_TRAS, b_(11), 'close', 'tras'), (b_(11), b_(11, 2), 'close', 'frente'), (b_(11, 2), b_(12), 'close', 'capo'), (b_(12), b_(12, 2), 'close', 'turbo'), (b_(12, 2), b_(13), 'close', 'injecao'),
+    (b_(13), b_(13, 3), 'maos', 'graxa'), (b_(13, 3), b_(14, 2), 'maos', 'pano'), (b_(14, 2), b_(15, 1), 'maos', 'aperto'), (b_(15, 1), b_(16), 'maos', 'firme'), (b_(16), FIM, 'assinatura', None)]      # as palmas se encontram no compasso 15; um tempo depois, close das mãos firmes
 # acabamento de cada close: exposição, ganho nas lâmpadas, aproximação inicial e final, ponto de interesse
 CL = dict(farol=(.45, 1.0, 1.00, 1.05, (.36, .45)), grade=(.35, 0, 1.03, 1.00, (.5, .5)), roda=(.35, 0, 1.00, 1.04, (.5, .55)), capo=(.25, 0, 1.00, 1.03, (.4, .5)), tras=(.35, .35, 1.00, 1.04, (.5, .45)), perfil=(.55, 0, 1.00, 1.04, (.5, .55)), frente=(.60, 1.4, 1.00, 1.03, (.5, .5)),
     soquetes=(.25, 0, 1, 1.03, (.5, .5)), engrenagens=(.30, 0, 1, 1.03, (.5, .5)), freio=(.35, 0, 1, 1.03, (.6, .5)), chaves=(.25, 0, 1, 1.03, (.5, .5)), turbo=(.30, 0, 1, 1.03, (.5, .5)), injecao=(.35, 0, 1, 1.03, (.5, .5)))
@@ -69,7 +69,7 @@ def alisa(F, forca=1.):
         for s in (-i, i): o += cv2.remap(F, XX.astype(np.float32) + dx * s, YY.astype(np.float32) + dy * s, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * np.float32(w)
     return o
 # ------------------------------------------------ planos
-SALTA = dict(freio=1, engrenagens=1, turbo=1)      # o primeiro quadro das peças que giram sai sem borrão de giro
+SALTA = dict(freio=1, engrenagens=1, turbo=1, perfil=8, frente=29)      # o primeiro quadro das peças que giram sai sem borrão de giro; o perfil entra perto da passagem de luz e a frente no quadro em que os faróis acendem
 def q0(t0): return int(np.ceil(t0 * FPS - 1e-6))
 def indice(nome, t0, i): return i - q0(t0) + SALTA.get(nome, 0)      # sempre inteiro: cada quadro do filme usa um render puro, sem mistura de vizinhos
 def close(nome, t, t0, t1, i):
@@ -103,7 +103,7 @@ def assinatura(t):
     F = F_.peca('fim').assina(t); TL = F_.TL; k = 1 - sua(lim(t, FIM - .75, FIM - .08)); cx = W / 2; y = 960 if V else 690
     if V: linha(F, t, (('Precisão e excelência', LV),), 52, cx, y, TL + .55, centro=True); linha(F, t, (('automotiva', SB),), 52, cx, y + 66, TL + .66, centro=True); linha(F, t, (('Linha leve e diesel leve', IN),), 30, cx, y + 158, TL + .95, cor=PRATA, centro=True)
     else: linha(F, t, (('Precisão e excelência ', LV), ('automotiva', SB)), 50, cx, y, TL + .55, centro=True); linha(F, t, (('Linha leve e diesel leve', IN),), 25, cx, y + 80, TL + .85, cor=PRATA, centro=True)
-    for i, c in enumerate(('Imagens em simulação 3D.', 'Trilha: The Complex, Kevin MacLeod, incompetech.com, CC BY 4.0.')): A = glifo(((c, IN),), 19 if V else 17); poe(F, A, PRATA, cx - A.shape[1] / 2, (1500 if V else 988) + i * 27, .62 * sua(lim(t, TL + 1.1, TL + 1.6)))
+    for i, c in enumerate(('Imagens ilustrativas: simulação 3D e cenas de banco de vídeo.', 'Trilha: The Complex, Kevin MacLeod, incompetech.com, CC BY 4.0.')): A = glifo(((c, IN),), 19 if V else 17); poe(F, A, PRATA, cx - A.shape[1] / 2, (1500 if V else 988) + i * 27, .62 * sua(lim(t, TL + 1.1, TL + 1.6)))
     return F * np.float32(k)
 # ------------------------------------------------ textos
 OURO_C = OURO * np.float32(.55) + BRANCO * np.float32(.45)     # dourado mais claro: legível no celular
@@ -113,11 +113,13 @@ def etiqueta(F, t, t0, t1, txt):
     k = sua(lim(t, t0, t0 + .3)) * (1 - sua(lim(t, t1 - .3, t1))) if t1 - t0 > 2 else 0.      # sombra só sobre o drone, onde o fundo é claro
     if k > 0: F = F * (1 - np.float32(.55 * k) * mancha(len(txt)))
     return linha(F, t, ((txt, MN),), 30, MX, YL - 8, t0 + .02, t1, OURO_C, .14)
-def titulo(F, t, t0, t1, linhas, px=78):
-    for i, p in enumerate(linhas): linha(F, t, (p,), px, MX, YT + i * px * 1.22, t0 + i * .11, t1)
+def titulo(F, t, t0, t1, linhas, px=78, x=MX):
+    for i, p in enumerate(linhas): linha(F, t, (p,), px, x, YT + i * px * 1.22, t0 + i * .11, t1)
     return F
-TX = [(b_(3, 2.5), b_(5, 1.5), (('Por dentro', LV), ('da MECATEC', SB))), (b_(6) + .04, b_(7), (('Precisão em', LV), ('cada detalhe', SB))), (b_(7, 1), b_(8, 3), (('Do carro popular', LV), ('à picape diesel', SB))), (b_(9, 1), b_(10) - .1, (('Espaço amplo,', LV), ('trabalho à vista', SB))), (b_(14, 1), b_(16) - .1, (('Opala SS', SB),))]
-ET = [(b_(6), b_(6, 1), 'SOQUETES'), (b_(6, 1), b_(6, 2), 'ENGRENAGENS'), (b_(6, 2), b_(6, 3), 'FREIOS'), (b_(6, 3), b_(7), 'CHAVES'), (b_(7, 1), b_(8, 3), 'GASOLINA E DIESEL LEVE'), (b_(10), b_(10, 2), 'TURBO DIESEL'), (b_(10, 2), b_(11), 'INJEÇÃO ELETRÔNICA')]
+TX = [(b_(3, 2.5), b_(5, 1.5), (('Por dentro', LV), ('da MECATEC', SB))), (b_(6) + .04, b_(7), (('Precisão em', LV), ('cada detalhe', SB))), (b_(7, 1), b_(8, 3), (('Do carro popular', LV), ('à picape diesel', SB))), (b_(9, 1), b_(10) - .1, (('Espaço amplo,', LV), ('trabalho à vista', SB)))]
+TM = (b_(13) + .10, b_(14, 2), (('Cuidado em', LV), ('cada peça', SB)))      # frase das duas cenas com graxa: à direita, onde o quadro é escuro
+TF = (b_(15, 1) + .10, b_(16) - .14, (('Compromisso ', LV), ('com você', SB)))      # frase do aperto de mãos, centralizada como na assinatura
+ET = [(b_(6), b_(6, 1), 'SOQUETES'), (b_(6, 1), b_(6, 2), 'ENGRENAGENS'), (b_(6, 2), b_(6, 3), 'FREIOS'), (b_(6, 3), b_(7), 'CHAVES'), (b_(7, 1), b_(8, 3), 'GASOLINA E DIESEL LEVE'), (b_(11), b_(12), 'OPALA SS'), (b_(12), b_(12, 2), 'TURBO DIESEL'), (b_(12, 2), b_(13), 'INJEÇÃO ELETRÔNICA')]
 def cena(t, i):
     t0, t1, tipo, d = next(p for p in PLANOS if p[0] <= t < p[1] - 1e-9) if t < FIM - 1e-9 else PLANOS[-1]
     if tipo == 'abertura': F = F_.cena(t); return F * np.float32(1 - sua(lim(t, t1 - .22, t1 - .02))) if t > t1 - .22 else F
@@ -126,12 +128,18 @@ def cena(t, i):
     if tipo == 'close':
         F = close(d, t, t0, t1, i)
         if d not in ('farol', 'tras', 'perfil', 'frente'): F = corte(F, dt, .45)
-        if d == 'perfil': F *= np.float32(sua(lim(dt, 0, .5)))
+        if d == 'perfil': F *= np.float32(sua(lim(dt, 0, .4)))
+    elif tipo == 'maos':
+        n, u = i - q0(t0), (t - t0) / (t1 - t0); ac = d in ('aperto', 'firme'); F = maos.aperto(maos.PEGA + i - q0(b_(15)), u, t - b_(15)) if d == 'aperto' else maos.aperto(maos.FIRME + n, u, perto=True) if d == 'firme' else maos.real(d, n, u); F = corte(filme_cor(F, i, vin=.38, nit=.25), dt, .45); k = 0. if ac else sua(lim(t, TM[0], TM[0] + .4)) * (1 - sua(lim(t, TM[1] - .3, TM[1])))
+        if k > 0: F = titulo(F * (1 - (1 - sombra('canto')[:, ::-1]) * np.float32(k * .72)), t, *TM, x=MX if V else W - MX - 468)
+        if d == 'aperto' and t >= b_(15): F = corte(F, t - b_(15), .20)
+        if d == 'firme':
+            k = sua(lim(t, TF[0], TF[0] + .4)) * (1 - sua(lim(t, TF[1] - .2, TF[1]))); F = F * (1 - np.float32(.72 * k) * sua(np.clip((YY / H - .74) / .20, 0, 1))[..., None].astype(np.float32)); F = linha(F, t, TF[2], 66, W / 2, H * (.80 if V else .872), TF[0], TF[1], centro=True)
+            if t > b_(16) - .34: q = lim(t, b_(16) - .34, b_(16)); F = zoom(F, 1 + .10 * q ** 2, .05 * q, (.53, .47)) * np.float32(1 - sua(lim(q, .30, .95)))
     else:
         F = drone(t, t0, t1, i); u = 1 - lim(dt, 0, .36)
         if t0 > 0 and u > 0: F = zoom(F, 1 + .16 * u ** 2.2, .10 * u ** 1.6)
         F = corte(F, dt, .5)
-        if t0 == b_(14) and t > b_(16) - .30: q = lim(t, b_(16) - .30, b_(16)); F = zoom(F, 1 + .30 * q ** 2, .12 * q, (.52, .62)) * np.float32(1 - sua(lim(q, .35, .95)))
     if so > 0: F = F * (1 - (1 - sombra('canto')) * np.float32(so * (.80 if tipo == 'voo' else .62)))
     for a, b, l in TX: F = titulo(F, t, a, b, l)
     for a, b, l in ET: F = etiqueta(F, t, a, b, l)
