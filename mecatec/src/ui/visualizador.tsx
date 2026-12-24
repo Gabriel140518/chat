@@ -28,7 +28,7 @@ export function Visualizador({ imagens, titulo, aoFechar }: { imagens: readonly 
         e.preventDefault()
         aoFechar()
       }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-[#05070b] p-0 text-tinta backdrop:bg-black"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-black p-0 text-tinta backdrop:bg-black"
     >
       <div className="flex h-full flex-col">
         <div className="z-10 flex items-center gap-1 border-b border-linha bg-fundo pt-(--seguro-topo) pr-2 pl-4">

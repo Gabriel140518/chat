@@ -1,7 +1,7 @@
 /** Trava de tela do aplicativo: teclado numérico, Face ID e código de recuperação. */
 import { Delete, KeyRound, ScanFace } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import simbolo from '@/assets/brand/simbolo.svg'
+import simbolo from '@/assets/brand/simbolo-metalico.svg'
 import { type Bloqueio, conferirBiometria, conferirSenha, lerBloqueio, removerBloqueio } from '@/data/bloqueio'
 import { avisar } from '@/ui/avisos'
 import { Botao, cx, Girando } from '@/ui/base'
@@ -111,7 +111,7 @@ function TelaBloqueio({ bloqueio, aoLiberar }: { bloqueio: Bloqueio; aoLiberar: 
   return (
     <dialog ref={dialogo} tabIndex={-1} aria-label="MECATEC bloqueado" onCancel={(e) => e.preventDefault()} className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-y-auto border-0 bg-fundo p-0 text-tinta outline-none backdrop:bg-fundo">
       <div className="mx-auto grid min-h-full max-w-md content-center px-6 pt-[calc(var(--seguro-topo)+1rem)] pb-[calc(var(--seguro-base)+1rem)]">
-        <img src={simbolo} alt="MECATEC" className="mx-auto mb-4 size-20" />
+        <img src={simbolo} alt="MECATEC" width={240} height={120} className="mx-auto mb-6 h-auto w-28" />
         <p className="mb-6 min-h-12 text-center text-suave" aria-live="assertive">
           {espera > 0 ? `Muitas tentativas. Tente de novo em ${contagem(espera)}.` : mensagem || (codigo === null ? 'Digite a senha para entrar' : 'Digite o código de recuperação')}
         </p>

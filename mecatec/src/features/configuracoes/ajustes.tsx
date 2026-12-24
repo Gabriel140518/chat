@@ -4,8 +4,9 @@ import { useRef, useState } from 'react'
 import { CORES_SUGERIDAS } from '@/app/aparencia'
 import { useCatalogo } from '@/app/catalogo'
 import { useDados } from '@/app/dados'
-import emblema from '@/assets/brand/emblema.webp'
-import horizontal from '@/assets/brand/logo-horizontal.svg'
+import emblema from '@/assets/brand/emblema-anterior.webp'
+import assinatura from '@/assets/brand/horizontal-assinatura-prata.svg'
+import horizontal from '@/assets/brand/horizontal-institucional-prata.svg'
 import { orcamentoDeDemonstracao } from '@/data/demonstracao'
 import { atualizarConfiguracoes, excluirCategoria, excluirFornecedor, salvarCategoria, salvarFornecedor } from '@/data/repositorio'
 import { precoSugerido } from '@/domain/calculo'
@@ -70,7 +71,7 @@ export function TelaPrecos() {
           <Segmentos rotulo="Como calcular" valor={p.modo} aoMudar={(modo) => mudar({ modo })} opcoes={[{ valor: 'markup', nome: 'Acréscimo no custo' }, { valor: 'margem', nome: 'Margem na venda' }]} />
         </div>
         <CampoDecimal rotulo="Percentual sugerido" casas={2} sufixo="%" maximo={p.modo === 'margem' ? 9_900 : 100_000} valor={p.margem} aoMudar={(margem) => mudar({ margem })} />
-        <p className="chapa numeros p-4 text-sm text-suave">
+        <p className="chapa p-4 text-sm text-suave tabular-nums">
           {exemplo === null ? 'Defina o percentual para ver o exemplo. Sem ele, o aplicativo não sugere preço de peça.' : <>Peça com custo de {formatarMoeda(10_000)}: preço sugerido de <strong className="text-tinta">{formatarMoeda(exemplo)}</strong>, com {formatarMoeda(exemplo - 10_000)} de margem bruta.</>}
         </p>
         <CampoDinheiro rotulo="Hora técnica" valor={p.horaTecnica} aoMudar={(horaTecnica) => mudar({ horaTecnica })} dica="Usada para sugerir a mão de obra pelo tempo estimado do serviço." />
@@ -81,8 +82,9 @@ export function TelaPrecos() {
 }
 
 const LOGOS = [
-  { modo: 'emblema', nome: 'Emblema completo', imagem: emblema },
-  { modo: 'horizontal', nome: 'Versão horizontal', imagem: horizontal },
+  { modo: 'horizontal', nome: 'Marca oficial', imagem: horizontal },
+  { modo: 'assinatura', nome: 'Marca com assinatura', imagem: assinatura },
+  { modo: 'emblema', nome: 'Emblema anterior', imagem: emblema },
 ] as const
 
 export function TelaAparencia() {
@@ -92,7 +94,7 @@ export function TelaAparencia() {
   const entrada = useRef<HTMLInputElement>(null)
   const [documento] = useState(() => montarDocumento(orcamentoDeDemonstracao(config), config, 1))
   const { paginas } = useImagens(documento, 'previa')
-  const cartao = (ativo: boolean) => cx('relative grid h-26 place-items-center overflow-hidden rounded-md border bg-[#0b0f15] p-3', ativo ? 'border-destaque ring-1 ring-destaque' : 'border-linha2')
+  const cartao = (ativo: boolean) => cx('relative grid h-26 place-items-center overflow-hidden rounded-md border bg-fundo p-3', ativo ? 'border-destaque ring-1 ring-destaque' : 'border-linha2')
   // Medida pelo cartão: com altura em percentual dentro da grade, o Safari corta a imagem.
   const miniatura = 'absolute inset-0 size-full object-contain p-3'
   return (
@@ -134,7 +136,7 @@ export function TelaAparencia() {
             const ativa = cores.destaque.toUpperCase() === cor
             return (
               <button key={cor} type="button" role="radio" aria-checked={ativa} onClick={() => mudarCores({ destaque: cor })} className={cx('chapa grid justify-items-center gap-1.5 px-1 py-3 text-xs', ativa && 'border-destaque!')}>
-                <span className="chanfro grid size-10 place-items-center text-white" style={{ background: cor }}>
+                <span className="faceta grid size-10 place-items-center text-fundo [--alto:2.5rem]" style={{ background: cor }}>
                   {ativa && <Check size={22} strokeWidth={3} aria-hidden />}
                 </span>
                 {nome}
@@ -147,7 +149,7 @@ export function TelaAparencia() {
           <span className="numeros text-fraca">{cores.destaque.toUpperCase()}</span>
           <input type="color" value={cores.destaque} onChange={(e) => mudarCores({ destaque: e.target.value })} className="h-9 w-12 rounded-sm border border-linha2 bg-transparent" />
         </label>
-        <p className="mt-2 text-xs text-fraca">Os textos e botões são ajustados para continuar legíveis em qualquer cor.</p>
+        <p className="mt-2 text-xs text-fraca">Entra nos detalhes: ícones ativos, links e marcas do orçamento. O tom é ajustado para continuar legível.</p>
       </Secao>
       <Secao titulo="Fundo do orçamento">
         <Segmentos rotulo="Fundo do orçamento" valor={cores.documento} aoMudar={(d) => mudarCores({ documento: d })} opcoes={[{ valor: 'claro', nome: 'Claro' }, { valor: 'grafite', nome: 'Grafite' }]} />

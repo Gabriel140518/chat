@@ -1,18 +1,18 @@
 /** Primitivas de desenho em canvas. Só usa recursos presentes no Safari do iPhone. */
-import { caminhoDeEngrenagem } from '@/ui/engrenagem'
+import { SIMBOLO } from '@/ui/marca'
 
 export type Ctx = CanvasRenderingContext2D
 
 export interface Letra {
-  familia?: 'texto' | 'display'
-  peso?: 400 | 500 | 600 | 700
+  familia?: 'texto' | 'display' | 'mono'
+  peso?: 300 | 400 | 500 | 600 | 700
   tamanho: number
   cor?: string
 }
 
-export const FAMILIAS = { texto: '"Mecatec Text"', display: '"Mecatec Display"' }
+export const FAMILIAS = { texto: '"Mecatec Text"', display: '"Mecatec Display"', mono: '"Mecatec Mono"' }
 /** Altura das maiúsculas em relação ao corpo; centraliza o texto na linha. */
-const CAPITULAR = 0.7
+const CAPITULAR = 0.73
 
 export const fonte = ({ familia = 'texto', peso = 400, tamanho }: Letra) => `${peso} ${tamanho}px ${FAMILIAS[familia]}, system-ui, sans-serif`
 
@@ -112,30 +112,55 @@ export function chanfrado(ctx: Ctx, x: number, y: number, l: number, a: number, 
   ctx.closePath()
 }
 
-/** A placa do logotipo: hexágono alongado. */
-export function placa(ctx: Ctx, x: number, y: number, l: number, a: number, ponta = a * 0.26, corte = a * 0.24) {
+/** Desloca um quarto da altura: a inclinação 1:4 da marca. */
+const RECUO = 0.25
+
+/** Faixa com a lateral inclinada da marca. `x` é o canto de cima; embaixo o corte recua um quarto da altura. */
+export function faceta(ctx: Ctx, x: number, y: number, ate: number, altura: number, cor: string) {
   ctx.beginPath()
-  ctx.moveTo(x + ponta, y)
-  ctx.lineTo(x + l - ponta, y)
-  ctx.lineTo(x + l, y + corte + ponta * 0.4)
-  ctx.lineTo(x + l, y + a - corte - ponta * 0.4)
-  ctx.lineTo(x + l - ponta, y + a)
-  ctx.lineTo(x + ponta, y + a)
-  ctx.lineTo(x, y + a - corte - ponta * 0.4)
-  ctx.lineTo(x, y + corte + ponta * 0.4)
+  ctx.moveTo(x, y)
+  ctx.lineTo(ate, y)
+  ctx.lineTo(ate, y + altura)
+  ctx.lineTo(x - altura * RECUO, y + altura)
   ctx.closePath()
+  ctx.fillStyle = cor
+  ctx.fill()
 }
 
-export function vertical(ctx: Ctx, y: number, altura: number, cores: readonly string[]): CanvasGradient {
-  const g = ctx.createLinearGradient(0, y, 0, y + altura)
-  cores.forEach((c, i) => g.addColorStop(i / (cores.length - 1), c))
-  return g
+/** Fio na mesma inclinação da faceta. */
+export function fio(ctx: Ctx, x: number, y: number, altura: number, cor: string, espessura = 3) {
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + espessura, y)
+  ctx.lineTo(x + espessura - altura * RECUO, y + altura)
+  ctx.lineTo(x - altura * RECUO, y + altura)
+  ctx.closePath()
+  ctx.fillStyle = cor
+  ctx.fill()
 }
 
-export function horizontal(ctx: Ctx, x: number, largura: number, cores: readonly string[]): CanvasGradient {
-  const g = ctx.createLinearGradient(x, 0, x + largura, 0)
-  cores.forEach((c, i) => g.addColorStop(i / (cores.length - 1), c))
-  return g
+/** Lâmina do símbolo; com `lado` -1, a do lado direito, espelhada. */
+export function lamina(ctx: Ctx, x: number, y: number, comprimento: number, cor: string, espessura = 6, lado: 1 | -1 = 1) {
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + lado * comprimento, y + comprimento * RECUO)
+  ctx.lineTo(x + lado * (comprimento - espessura * RECUO), y + comprimento * RECUO + espessura)
+  ctx.lineTo(x - lado * espessura * RECUO, y + espessura)
+  ctx.closePath()
+  ctx.fillStyle = cor
+  ctx.fill()
+}
+
+/** Símbolo oficial em cores chapadas. */
+export function simbolo(ctx: Ctx, x: number, y: number, largura: number, corpo: string, farois: string) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(largura / 240, largura / 240)
+  ctx.fillStyle = corpo
+  ctx.fill(new Path2D(SIMBOLO.corpo))
+  ctx.fillStyle = farois
+  ctx.fill(new Path2D(SIMBOLO.farois))
+  ctx.restore()
 }
 
 export function risco(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, cor: string, espessura = 1.5) {
@@ -147,38 +172,10 @@ export function risco(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, 
   ctx.stroke()
 }
 
-/** Contorno de engrenagem, usado como textura do cabeçalho. */
-export function engrenagem(ctx: Ctx, cx: number, cy: number, raio: number, dentes = 12) {
-  const passo = (Math.PI * 2) / dentes
-  const interno = raio * 0.84
-  ctx.beginPath()
-  for (let i = 0; i < dentes; i++) {
-    const a = i * passo
-    const p = (r: number, ang: number) => ctx.lineTo(cx + r * Math.cos(ang), cy + r * Math.sin(ang))
-    p(interno, a - passo * 0.32)
-    p(raio, a - passo * 0.17)
-    p(raio, a + passo * 0.17)
-    p(interno, a + passo * 0.32)
-  }
-  ctx.closePath()
-  ctx.moveTo(cx + raio * 0.55, cy)
-  ctx.arc(cx, cy, raio * 0.55, 0, Math.PI * 2)
-}
-
-/** Ícones lineares em grade de 24 unidades. */
+/** Ícones de contato, em grade de 24 unidades. */
 const ICONES = {
   telefone: 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
   email: 'M3 5h18v14H3zM3 6l9 7 9-7',
-  cliente: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c.6-4 3.8-6 8-6s7.400 2 8 6',
-  veiculo: 'M3 16v-3.600l2-1.200 1.900-4A2 2 0 0 1 8.700 6h6.600a2 2 0 0 1 1.800 1.200l1.900 4 2 1.200V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM5 11.200h14M6.500 14h1.500M16 14h1.500M5.500 17v2M18.500 17v2',
-  pecas: caminhoDeEngrenagem(),
-  servicos: 'M14.7 6.3a4.500 4.500 0 0 1 5.900-1.500l-2.900 2.900.4 2.200 2.200.4 1-1a4.500 4.500 0 0 1-6.300 4.700L8.500 20.500a2.120 2.120 0 0 1-3-3L12 11a4.500 4.500 0 0 1 2.700-4.700z',
-  resumo: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',
-  validade: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
-  prazo: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',
-  pagamento: 'M3 6h18v12H3zM3 10h18M7 14.500h4',
-  garantia: 'M12 3l8 3v6c0 4.500-3.200 7.700-8 9-4.800-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500',
-  observacoes: 'M5 3h10l4 4v14H5zM15 3v4h4M8.500 12h7M8.500 16h5',
 } as const
 export type Icone = keyof typeof ICONES
 

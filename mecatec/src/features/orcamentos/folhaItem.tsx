@@ -118,7 +118,7 @@ export function FolhaItem({ inicial, novo, origem, aoConfirmar, aoRemover, aoFec
               Total do item
               {linha.desconto > 0 && <span className="text-ok"> (desconto de {formatarMoeda(linha.desconto)})</span>}
             </span>
-            <strong className="numeros shrink-0 font-display text-lg" data-teste="total-item">
+            <strong className="shrink-0 font-display text-lg tabular-nums" data-teste="total-item">
               {formatarMoeda(linha.total)}
             </strong>
           </div>
@@ -166,7 +166,7 @@ export function FolhaItem({ inicial, novo, origem, aoConfirmar, aoRemover, aoFec
           <button type="button" aria-expanded={detalhes} onClick={() => setDetalhes(!detalhes)} className="flex min-h-13 w-full items-center gap-2 text-left text-sm font-semibold text-suave">
             <Lock size={16} aria-hidden />
             <span className="flex-1">{peca ? 'Código, marca e custo interno' : 'Custo interno'}</span>
-            {margem !== null && <span className="numeros font-medium text-fraca">{precos.modo === 'markup' ? 'Acréscimo' : 'Margem'} {formatarPercentual(margem, 1)}</span>}
+            {margem !== null && <span className="font-medium text-fraca tabular-nums">{precos.modo === 'markup' ? 'Acréscimo' : 'Margem'} {formatarPercentual(margem, 1)}</span>}
             <ChevronDown size={19} className={cx('transition-transform', detalhes && 'rotate-180')} aria-hidden />
           </button>
           {detalhes && (

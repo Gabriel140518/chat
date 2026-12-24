@@ -25,13 +25,13 @@ export function BarraDeEtapas({ orcamento, irPara }: { orcamento: Orcamento; irP
               <span
                 aria-hidden
                 className={cx(
-                  'chanfro relative mx-auto grid h-9 w-full place-items-center font-display text-sm font-bold transition-colors duration-200',
-                  atual ? 'bg-linear-to-b from-[color-mix(in_srgb,var(--destaque-acao)_82%,#fff)] to-(--destaque-acao) text-white' : prontas[i] ? 'bg-[color-mix(in_srgb,var(--destaque-acao)_30%,#11161e)] text-destaque' : 'bg-chapa3 text-fraca',
+                  'faceta relative mx-auto grid h-9 w-full place-items-center font-display text-sm font-semibold transition-colors duration-200 [--alto:2.25rem]',
+                  atual ? 'metal' : prontas[i] ? 'bg-chapa3 text-destaque' : 'bg-chapa2 text-fraca',
                 )}
               >
                 {prontas[i] && !atual ? <Check size={18} strokeWidth={3} /> : i + 1}
               </span>
-              <span className={cx('mt-1 block truncate text-center text-[0.6875rem] font-semibold', atual ? 'text-tinta' : 'text-fraca')}>{nome}</span>
+              <span className={cx('-mx-1 mt-1 block truncate text-center text-[min(0.6875rem,3vw)] font-semibold', atual ? 'text-tinta' : 'text-fraca')}>{nome}</span>
               {prontas[i] && <span className="sr-only">, preenchida</span>}
             </button>
           </li>

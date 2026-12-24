@@ -1,60 +1,50 @@
 /** Tela inicial: novo orçamento, indicadores do mês, atalhos e orçamentos recentes. */
-import { BadgeCheck, Car, ChevronLeft, ChevronRight, FileClock, FileText, Plus, Settings, ShieldAlert, Users, Wrench } from 'lucide-react'
+import { BadgeCheck, Car, ChevronLeft, ChevronRight, FileClock, FileText, Plus, Settings, ShieldAlert, Users } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCatalogo } from '@/app/catalogo'
 import { useConsulta, useDados } from '@/app/dados'
-import emblema from '@/assets/brand/emblema.webp'
+import logotipo from '@/assets/brand/principal-assinatura-metalico.svg'
 import { ultimoBackup } from '@/data/backup'
 import { banco } from '@/data/banco'
 import { formatarMoeda, formatarMoedaCurta, formatarPercentual, proporcao } from '@/domain/dinheiro'
 import { calcularIndicadores } from '@/domain/orcamento'
 import { formatarMes, hoje, somarMeses } from '@/domain/validacao'
 import { BotaoIcone, BotaoLink, cx, Lista, Secao, Selo, Vazio } from '@/ui/base'
-import { caminhoDeEngrenagem } from '@/ui/engrenagem'
 import { IconeCategoria } from '@/ui/icones'
 import { BarraDeAbas } from '@/ui/layout'
-import { BotaoHex } from '@/ui/placaHex'
+import { MarcaDagua } from '@/ui/marca'
+import { BotaoMarca } from '@/ui/botaoMarca'
 import { LinhaOrcamento } from '../orcamentos/comum'
 
-const ENGRENAGENS = [
-  { d: caminhoDeEngrenagem(18, 10.6, 9.2, 6.6), classe: '-top-16 -right-20 size-64 [--giro:-34deg]' },
-  { d: caminhoDeEngrenagem(12, 10.8, 8.7, 5), classe: 'top-24 -left-14 size-36 [--giro:51deg]' },
-]
-
+/** Abertura da tela inicial. O manual pede área livre em volta do logotipo: o fundo fica preto, sem grafismo. */
 function Capa() {
   return (
-    <div className="relative -mx-4 overflow-hidden px-4 pt-[calc(var(--seguro-topo)+0.5rem)] pb-5">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(90%_75%_at_50%_38%,color-mix(in_srgb,var(--destaque-escuro)_85%,transparent),transparent)]" aria-hidden />
-      {ENGRENAGENS.map((e) => (
-        <svg key={e.classe} viewBox="0 0 24 24" className={cx('assenta absolute -z-10 text-suave/12', e.classe)} fill="none" stroke="currentColor" strokeWidth={0.16} aria-hidden>
-          <path d={e.d} />
-        </svg>
-      ))}
+    <div className="pt-[calc(var(--seguro-topo)+0.5rem)] pb-6">
       <div className="flex justify-end">
         <Link to="/configuracoes" aria-label="Configurações" className="-mr-2 grid size-12 place-items-center rounded-md text-suave active:bg-chapa3">
           <Settings size={24} strokeWidth={1.8} aria-hidden />
         </Link>
       </div>
-      <h1 className="-mt-7">
-        <img src={emblema} alt="MECATEC Gustavo Cardoso" width={897} height={486} className="mx-auto h-auto w-[min(66vw,290px)]" />
+      <h1 className="-mt-4">
+        <img src={logotipo} alt="MECATEC Gustavo Cardoso" width={926} height={398} className="mx-auto h-auto w-[min(76vw,310px)]" />
       </h1>
     </div>
   )
 }
 
-const TIQUES = 40
+const TRACOS = 51
 
-/** Conta-giros digital: quanto do valor orçado no mês já foi aprovado. */
-function ContaGiros({ parte, texto }: { parte: number; texto: string }) {
-  const acesos = parte > 0 ? Math.max(1, Math.round((Math.min(parte, 10_000) / 10_000) * TIQUES)) : 0
+/** Régua técnica da marca: quanto do valor orçado no mês já foi aprovado. O traço dourado marca o ponto. */
+function Regua({ parte, texto }: { parte: number; texto: string }) {
+  const ponto = Math.round((Math.min(parte, 10_000) / 10_000) * (TRACOS - 1))
   return (
-    <div role="meter" aria-label="Parte aprovada do valor orçado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(parte / 100)} aria-valuetext={texto} className="flex h-9 items-end gap-[3px]">
-      {Array.from({ length: TIQUES }, (_, i) => (
+    <div role="meter" aria-label="Parte aprovada do valor orçado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(parte / 100)} aria-valuetext={texto} className="flex h-8 items-end justify-between">
+      {Array.from({ length: TRACOS }, (_, i) => (
         <span
           key={i}
-          className={cx('min-w-0 flex-1 rounded-[1px]', i < acesos ? 'risca-tique bg-(--destaque-puro)' : 'bg-[color-mix(in_srgb,var(--destaque-puro)_20%,#11161e)]')}
-          style={{ height: `${34 + (i / (TIQUES - 1)) ** 1.5 * 66}%`, animationDelay: `${i * 12}ms` }}
+          className={cx('risca-tique', i === ponto && parte > 0 ? 'w-[3px] bg-(--destaque-puro)' : cx('w-[2px]', i < ponto ? 'bg-suave' : 'bg-linha2/70'))}
+          style={{ height: i === ponto && parte > 0 ? '100%' : i % 10 === 0 ? '78%' : i % 5 === 0 ? '58%' : '38%', animationDelay: `${i * 8}ms` }}
         />
       ))}
     </div>
@@ -64,7 +54,7 @@ function ContaGiros({ parte, texto }: { parte: number; texto: string }) {
 function Mostrador({ nome, valor, para, icone }: { nome: string; valor: number; para: string; icone: ReactNode }) {
   return (
     <Link to={para} className="flex flex-col gap-1 rounded-md px-1 py-2 active:bg-chapa3">
-      <span className="font-display text-2xl leading-none font-bold">{valor}</span>
+      <span className="font-display text-2xl leading-none font-semibold">{valor}</span>
       <span className="flex items-center gap-1 text-xs text-fraca">
         {icone}
         {nome}
@@ -81,7 +71,8 @@ function PainelDoMes() {
   const parte = proporcao(n.valorAprovado, n.valorOrcado) ?? 0
   const orcado = formatarMoeda(n.valorOrcado)
   return (
-    <section aria-label="Indicadores do mês" className="chapa px-4 pt-1.5 pb-2.5">
+    <section aria-label="Indicadores do mês" className="chapa relative isolate overflow-hidden px-4 pt-1.5 pb-2.5">
+      <MarcaDagua className="absolute -top-2 -right-12 -z-10 w-64 text-white/4" />
       <div className="flex items-center justify-between">
         <h2 className="font-display text-sm font-semibold text-suave first-letter:uppercase">{formatarMes(mes)}</h2>
         <div className="-mr-3 flex">
@@ -90,17 +81,17 @@ function PainelDoMes() {
         </div>
       </div>
       <p className="text-sm text-fraca">Valor total orçado</p>
-      <p className={cx('font-display leading-tight font-bold', !doMes && 'invisible', orcado.length > 14 ? 'text-[1.9rem]' : 'text-[clamp(2.25rem,11.5vw,3.1rem)]')} data-teste="valor-orcado">
+      <p className={cx('-ml-0.5 font-display leading-tight font-light tracking-tight', !doMes && 'invisible', orcado.length > 14 ? 'text-[min(1.9rem,8vw)]' : 'text-[clamp(2.1rem,11vw,3rem)]')} data-teste="valor-orcado">
         {orcado}
       </p>
       <div className="mt-2">
-        <ContaGiros parte={parte} texto={`${formatarPercentual(parte, 0)} aprovado`} />
+        <Regua parte={parte} texto={`${formatarPercentual(parte, 0)} aprovado`} />
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3">
         <p className="text-sm text-fraca">
-          Valor total aprovado <strong className="ml-1 text-base text-tinta" data-teste="valor-aprovado">{n.valorAprovado >= 100_000_000 ? formatarMoedaCurta(n.valorAprovado) : formatarMoeda(n.valorAprovado)}</strong>
+          Valor total aprovado <strong className="numeros ml-1 text-base text-tinta" data-teste="valor-aprovado">{n.valorAprovado >= 100_000_000 ? formatarMoedaCurta(n.valorAprovado) : formatarMoeda(n.valorAprovado)}</strong>
         </p>
-        <span className="font-semibold">{formatarPercentual(parte, 0)}</span>
+        <span className="numeros font-semibold text-destaque">{formatarPercentual(parte, 0)}</span>
       </div>
       <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-linha pt-1.5">
         <Mostrador nome="Realizados" valor={n.realizados} para="/orcamentos" icone={<FileText size={14} aria-hidden />} />
@@ -158,9 +149,9 @@ export function TelaInicio() {
     <div className="mx-auto min-h-dvh w-full max-w-3xl">
       <main className="px-4 pb-[calc(7rem+var(--seguro-base))]">
         <Capa />
-        <BotaoHex icone={Plus} onClick={novo} className="surge">
+        <BotaoMarca icone={Plus} onClick={novo} className="surge">
           NOVO ORÇAMENTO
-        </BotaoHex>
+        </BotaoMarca>
         <LembreteDeBackup />
         <div className="mt-5">
           <PainelDoMes />
@@ -168,8 +159,8 @@ export function TelaInicio() {
         <nav aria-label="Atalhos" className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <Atalho para="/clientes" icone={<Users size={23} aria-hidden />} nome="Clientes" detalhe={contar(clientes.length, 'cadastrado', 'cadastrados')} />
           <Atalho para="/veiculos" icone={<Car size={23} aria-hidden />} nome="Veículos" detalhe={contar(veiculos.length, 'cadastrado', 'cadastrados')} />
-          <Atalho para="/catalogo" icone={<IconeCategoria nome="peca" tamanho={23} />} nome="Catálogo de peças" detalhe={catalogo ? contar(catalogo.peca.length, 'item', 'itens') : ''} />
-          <Atalho para="/catalogo?tipo=servico" icone={<Wrench size={22} aria-hidden />} nome="Catálogo de serviços" detalhe={catalogo ? contar(catalogo.servico.length, 'item', 'itens') : ''} />
+          <Atalho para="/catalogo" icone={<IconeCategoria nome="peca" />} nome="Catálogo de peças" detalhe={catalogo ? contar(catalogo.peca.length, 'item', 'itens') : ''} />
+          <Atalho para="/catalogo?tipo=servico" icone={<IconeCategoria nome="servico" />} nome="Catálogo de serviços" detalhe={catalogo ? contar(catalogo.servico.length, 'item', 'itens') : ''} />
           <Atalho para="/orcamentos" icone={<FileText size={23} aria-hidden />} nome="Histórico" detalhe={total === undefined ? '' : contar(total, 'orçamento', 'orçamentos')} />
           <Atalho para="/configuracoes" icone={<Settings size={23} aria-hidden />} nome="Configurações" detalhe="Empresa e backup" />
         </nav>

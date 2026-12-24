@@ -59,7 +59,7 @@ export function TelaOrcamentos() {
       acao={<BotaoIcone icone={Plus} rotulo="Novo orçamento" tamanho={26} className="text-destaque" onClick={novo} />}
       fixo={
         <>
-          <Busca valor={busca} aoMudar={setBusca} rotulo="Buscar orçamento" exemplo="Número, cliente, placa ou item" />
+          <Busca valor={busca} aoMudar={setBusca} rotulo="Buscar orçamento" exemplo="Número, cliente ou placa" />
           <div className="mt-2">
             <Filtros
               rotulo="Situação"

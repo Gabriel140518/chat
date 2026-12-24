@@ -5,24 +5,30 @@
   --color-*: initial;
   --color-white: #fff;
   --color-black: #000;
-  --color-fundo: #0a0d12;
-  --color-chapa: #11161e;
-  --color-chapa2: #181f29;
-  --color-chapa3: #232c39;
-  --color-linha: #252e3b;
-  --color-linha2: #3d495b;
-  --color-tinta: #f3f6fa;
-  --color-suave: #b8c3d0;
-  --color-fraca: #8e9bac;
-  /* Calculadas a partir da cor escolhida nas configurações (src/app/aparencia.ts). */
+  /* Paleta oficial da marca: preto profundo, grafite, prata, prata claro e branco. */
+  --color-fundo: #08090b;
+  --color-grafite: #17191d;
+  --color-suave: #c7cbd0;
+  --color-prata: #e8eaed;
+  --color-tinta: #f7f7f5;
+  /* Tons intermediários, entre o preto e o grafite. */
+  --color-poco: #0b0c0f;
+  --color-chapa: #0e0f12;
+  --color-chapa2: #15171b;
+  --color-chapa3: #24272d;
+  --color-linha: #262a30;
+  --color-linha2: #50555f;
+  --color-fraca: #9ba1a9;
+  /* Dourado champanhe, ou a cor escolhida nas configurações (src/app/aparencia.ts). */
   --color-destaque: var(--destaque-texto);
-  --color-acao: var(--destaque-acao);
-  --color-ok: #43cc90;
-  --color-alerta: #f4b942;
-  --color-erro: #ff8088;
+  /* Avisos seguem a leitura usual, fora da paleta da marca. */
+  --color-ok: #74c893;
+  --color-alerta: #f0a64a;
+  --color-erro: #f28b82;
 
   --font-sans: 'Mecatec Text', -apple-system, 'SF Pro Text', system-ui, sans-serif;
   --font-display: 'Mecatec Display', 'Mecatec Text', system-ui, sans-serif;
+  --font-mono: 'Mecatec Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
@@ -45,10 +51,8 @@
 
 :root {
   color-scheme: dark;
-  --destaque-texto: #62a9ff;
-  --destaque-acao: #1467d6;
-  --destaque-puro: #2f8fff;
-  --destaque-escuro: #0a2a66;
+  --destaque-puro: #c6a66a;
+  --destaque-texto: #c6a66a;
   --seguro-topo: env(safe-area-inset-top, 0px);
   --seguro-base: env(safe-area-inset-bottom, 0px);
   /* Atualizadas por src/app/teclado.ts quando o teclado abre. */
@@ -124,6 +128,11 @@ html[data-teclado] {
     color: var(--color-fraca);
     opacity: 0.85;
   }
+  /* Cantos vivos, como nos ícones da marca. */
+  .lucide {
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
   input[type='search']::-webkit-search-cancel-button {
     display: none;
   }
@@ -137,69 +146,92 @@ html[data-teclado] {
 @layer components {
   /* Chapa: superfície padrão, com fio de luz na borda superior. */
   .chapa {
-    background: linear-gradient(180deg, #151b25, #10151d);
+    background: linear-gradient(180deg, #16181c, #101215);
     border: 1px solid var(--color-linha);
     border-radius: var(--radius-lg);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.045),
-      0 10px 24px -18px rgb(0 0 0 / 0.9);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
-  /* Placa hexagonal do logotipo: moldura cromada, miolo em azul profundo. */
-  .placa-hex {
-    --ponta: 26px;
-    --corte: 34%;
+  /* Prata da marca: botões principais e o que está selecionado. */
+  .metal {
+    background: linear-gradient(180deg, #f4f5f7, #d9dce0 46%, #bfc4ca);
+    color: #08090b;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 10px 24px -16px rgb(199 203 208 / 0.45);
+  }
+
+  /*
+   * Botão principal: chapa de prata com a faceta grafite do logotipo. A faceta e o fio
+   * dourado seguem a inclinação 1:4 da marca: recuam um quarto da altura do botão.
+   */
+  .botao-marca {
+    --alto: 4.75rem;
+    --faceta: 5.25rem;
+    position: relative;
+    isolation: isolate;
+    min-height: var(--alto);
+    padding-left: calc(var(--faceta) + 0.25rem);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.16s var(--ease-mola);
+  }
+  .botao-marca::before,
+  .botao-marca::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: var(--faceta);
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--alto) / 4) 100%, 0 100%);
+  }
+  .botao-marca::before {
+    width: calc(var(--faceta) + 3px);
+    background: var(--destaque-puro);
+  }
+  .botao-marca::after {
+    background: linear-gradient(165deg, #2a2e35, #0e1013 62%);
+  }
+  .botao-marca:active {
+    transform: scale(0.985);
+  }
+
+  /* Contorno do M do logotipo: base larga, laterais na inclinação 1:4. */
+  .base-m {
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
-    color: #fff;
-    filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.55));
+    color: #08090b;
+    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.6));
     transition: transform 0.16s var(--ease-mola);
   }
-  .placa-hex::before,
-  .placa-hex::after {
+  .base-m::before {
     content: '';
     position: absolute;
     z-index: -1;
-    clip-path: polygon(
-      var(--ponta) 0,
-      calc(100% - var(--ponta)) 0,
-      100% var(--corte),
-      100% calc(100% - var(--corte)),
-      calc(100% - var(--ponta)) 100%,
-      var(--ponta) 100%,
-      0 calc(100% - var(--corte)),
-      0 var(--corte)
-    );
-  }
-  .placa-hex::before {
     inset: 0;
-    background: linear-gradient(180deg, #f4f7fb, #a9b6c5 34%, #6e7d90 52%, #c9d3de 74%, #7c8b9e);
+    background: linear-gradient(180deg, #fff, #d9dce0 46%, #b4b9c0);
+    clip-path: polygon(0.8125rem 0, calc(100% - 0.8125rem) 0, 100% 100%, 0 100%);
   }
-  .placa-hex::after {
-    inset: 2.5px 3px;
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 46%),
-      linear-gradient(180deg, var(--destaque-acao), var(--destaque-escuro));
-  }
-  .placa-hex:active {
-    transform: scale(0.975);
+  .base-m:active {
+    transform: scale(0.95);
   }
 
-  /* Etiqueta chanfrada pequena, usada em ícones e números de etapa. */
-  .chanfro {
-    --c: 7px;
-    clip-path: polygon(
-      var(--c) 0,
-      calc(100% - var(--c)) 0,
-      100% var(--c),
-      100% calc(100% - var(--c)),
-      calc(100% - var(--c)) 100%,
-      var(--c) 100%,
-      0 calc(100% - var(--c)),
-      0 var(--c)
-    );
+  /* Faceta: recorte inclinado 1:4 de ícones e etapas. Informe a altura em --alto. */
+  .faceta {
+    --alto: 2.75rem;
+    clip-path: polygon(calc(var(--alto) / 4) 0, 100% 0, calc(100% - var(--alto) / 4) 100%, 0 100%);
+  }
+
+  /* Lâmina dourada do símbolo, marca o começo de um título. */
+  .lamina {
+    display: inline-block;
+    flex: none;
+    width: 1.125rem;
+    height: 0.5rem;
+    background: var(--destaque-puro);
+    clip-path: polygon(3.5% 0, 100% 56%, 96.5% 100%, 0 44%);
   }
 
   .campo {
@@ -208,7 +240,7 @@ html[data-teclado] {
     padding: 0 14px;
     border: 1px solid var(--color-linha2);
     border-radius: var(--radius-md);
-    background: #0d1218;
+    background: var(--color-poco);
     color: var(--color-tinta);
     transition:
       border-color 0.15s,
@@ -227,10 +259,12 @@ html[data-teclado] {
     opacity: 0.55;
   }
 
-  /* Números que mudam enquanto se digita não podem dançar. */
+  /* Valores, códigos e placas: largura fixa, as colunas alinham e nada dança ao digitar. */
   .numeros {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum';
+    letter-spacing: -0.02em;
+    word-spacing: -0.12em;
   }
 
   .rolagem-lateral {
@@ -258,7 +292,7 @@ html[data-teclado] {
     border: 1px solid var(--color-linha);
     border-bottom: 0;
     border-radius: 22px 22px 0 0;
-    background: linear-gradient(180deg, #171e29, #10151d 180px);
+    background: linear-gradient(180deg, #17191d, #0e0f12 180px);
     color: var(--color-tinta);
     box-shadow: 0 -24px 60px rgb(0 0 0 / 0.6);
     overflow: hidden;
@@ -272,7 +306,7 @@ html[data-teclado] {
     animation: folha-desce 0.2s ease-in forwards;
   }
   .folha::backdrop {
-    background: rgb(3 5 8 / 0.68);
+    background: rgb(0 0 0 / 0.7);
     animation: aparece 0.2s ease-out;
   }
   .folha.saindo::backdrop {
@@ -294,9 +328,6 @@ html[data-teclado] {
   }
   .surge {
     animation: surge 0.36s var(--ease-mola) backwards;
-  }
-  .assenta {
-    animation: assenta 1.6s var(--ease-mola);
   }
   .risca-tique {
     transform-origin: bottom;
@@ -334,12 +365,6 @@ html[data-teclado] {
 @keyframes folha-desce {
   to {
     transform: translateY(100%);
-  }
-}
-@keyframes assenta {
-  from {
-    transform: rotate(var(--giro));
-    opacity: 0;
   }
 }
 @keyframes tique {

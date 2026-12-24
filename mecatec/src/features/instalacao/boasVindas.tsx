@@ -3,7 +3,7 @@ import { ArrowRight, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useDados } from '@/app/dados'
 import { estaInstalado } from '@/app/instalacao'
-import emblema from '@/assets/brand/emblema.webp'
+import logotipo from '@/assets/brand/principal-assinatura-metalico.svg'
 import { atualizarConfiguracoes } from '@/data/repositorio'
 import { ehIOS } from '@/documento/compartilhar'
 import type { DadosImportados } from '@/domain/documentoEmpresa'
@@ -11,7 +11,7 @@ import { formatarCnpj, formatarTelefone, linhasDoEndereco } from '@/domain/valid
 import { avisar, avisarErro } from '@/ui/avisos'
 import { Botao } from '@/ui/base'
 import { irParaErro } from '@/ui/campos'
-import { BotaoHex } from '@/ui/placaHex'
+import { BotaoMarca } from '@/ui/botaoMarca'
 import { aplicarImportacao, AvisosDaImportacao, CamposDaEmpresa, errosDaEmpresa, ImportarDocumento } from '../configuracoes/empresa'
 import { PassosDeInstalacao } from './passos'
 
@@ -44,10 +44,10 @@ export function BoasVindas() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-xl px-5 pt-[calc(var(--seguro-topo)+1.5rem)] pb-[calc(var(--seguro-base)+2rem)]">
-      <img src={emblema} alt="MECATEC Gustavo Cardoso" width={897} height={486} className="surge mx-auto h-auto w-[min(62vw,270px)]" />
+      <img src={logotipo} alt="MECATEC Gustavo Cardoso" width={926} height={398} className="surge mx-auto h-auto w-[min(76vw,300px)]" />
       {passo === 'instalar' ? (
         <div className="entra mt-6">
-          <h1 className="text-center font-display text-xl font-bold">Instale o MECATEC no iPhone</h1>
+          <h1 className="text-center font-display text-xl font-semibold">Instale o MECATEC no iPhone</h1>
           <p className="mt-2 mb-5 text-center text-suave">São quatro passos, uma única vez.</p>
           <PassosDeInstalacao />
           <Botao tom="texto" largo className="mt-3" onClick={() => setPasso('empresa')}>
@@ -56,7 +56,7 @@ export function BoasVindas() {
         </div>
       ) : (
         <div className="entra mt-6">
-          <h1 className="text-center font-display text-xl font-bold">Confira os dados da empresa</h1>
+          <h1 className="text-center font-display text-xl font-semibold">Confira os dados da empresa</h1>
           <p className="mt-2 mb-5 text-center text-suave">{e.origem ? `Vieram do ${e.origem} e do telefone informado. Eles aparecem no cabeçalho de todo orçamento.` : 'Eles aparecem no cabeçalho de todo orçamento. Importe o CCMEI ou preencha abaixo.'}</p>
           {importado && (
             <div className="mb-4">
@@ -81,9 +81,9 @@ export function BoasVindas() {
             </div>
           )}
           <div className="mt-5">
-            <BotaoHex baixo icone={ArrowRight} onClick={() => void concluir()}>
+            <BotaoMarca baixo icone={ArrowRight} onClick={() => void concluir()}>
               ESTÁ TUDO CERTO
-            </BotaoHex>
+            </BotaoMarca>
           </div>
           <div className="mt-6">
             <ImportarDocumento

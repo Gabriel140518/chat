@@ -1,40 +1,30 @@
-import { comOpacidade, legivelSobre, misturar } from '@/domain/cores'
+import { comOpacidade, legivelSobre } from '@/domain/cores'
+
+/** Paleta da marca para as partes sempre escuras: cabeçalho, total e rodapé. */
+export const ESCURO = { preto: '#08090B', grafite: '#17191D', texto: '#F7F7F5', suave: '#C7CBD0', fraca: '#9BA1A9' }
 
 export interface Tema {
   papel: string
-  painel: string
   zebra: string
   linha: string
   tinta: string
   suave: string
   fraca: string
+  /** Cabeçalho das tabelas. */
+  faixa: string
+  /** Cor de destaque como foi escolhida: fios e lâminas. */
   destaque: string
-  /** Faixa do título e cabeçalho das tabelas. */
-  faixa: [string, string]
-  sobreFaixa: string
-  placa: [string, string, string]
+  /** A mesma cor, legível em letra pequena sobre o papel e sobre o preto. */
+  sobrePapel: string
+  sobrePreto: string
   desconto: string
 }
 
-/** O cabeçalho é sempre escuro, para o logotipo aparecer como foi desenhado. */
-export const ESCURO = { topo: '#161D27', base: '#080B10', texto: '#FFFFFF', suave: '#C3CDD9', fraca: '#93A1B3' }
-
 export function criarTema(destaque: string, modo: 'claro' | 'grafite'): Tema {
-  const faixa: [string, string] = [misturar(destaque, '#020A1E', 0.62), misturar(destaque, '#020714', 0.86)]
-  const comum = {
-    faixa,
-    sobreFaixa: legivelSobre(misturar(destaque, '#FFFFFF', 0.45), faixa[0], 6),
-    placa: [misturar(destaque, '#03123A', 0.5), misturar(destaque, '#020A22', 0.8), '#01050F'] as Tema['placa'],
-  }
+  const comum = { destaque, sobrePreto: legivelSobre(destaque, ESCURO.grafite, 5.5) }
   return modo === 'claro'
-    ? {
-        ...comum, papel: '#FFFFFF', painel: '#F4F6F9', zebra: '#F7F9FB', linha: '#D8DFE7', tinta: '#0E131A', suave: '#465262', fraca: '#5F6C7D',
-        destaque: legivelSobre(destaque, '#F4F6F9', 5), desconto: '#1B7A45',
-      }
-    : {
-        ...comum, papel: '#0E1218', painel: '#161C25', zebra: '#131820', linha: '#2B3442', tinta: '#F4F6F9', suave: '#C3CDD9', fraca: '#98A5B6',
-        destaque: legivelSobre(destaque, '#161C25', 6), desconto: '#5ED69A',
-      }
+    ? { ...comum, papel: '#FFFFFF', zebra: '#F5F5F3', linha: '#DDDEDF', tinta: '#08090B', suave: '#3E424A', fraca: '#63676F', faixa: ESCURO.grafite, sobrePapel: legivelSobre(destaque, '#FFFFFF', 5), desconto: '#1B7A45' }
+    : { ...comum, papel: '#0E0F12', zebra: '#14161A', linha: '#2D3138', tinta: ESCURO.texto, suave: ESCURO.suave, fraca: ESCURO.fraca, faixa: '#262A30', sobrePapel: legivelSobre(destaque, '#14161A', 5.5), desconto: '#74C893' }
 }
 
 export const MARCA_DAGUA = (tema: Tema) => comOpacidade(tema.papel === '#FFFFFF' ? '#C22B34' : '#FF7A82', 0.1)

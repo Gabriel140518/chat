@@ -189,7 +189,7 @@ export function CampoQuantidade({ valor, aoMudar, rotulo = 'Quantidade', semRotu
   return (
     <div>
       {!semRotulo && <p className="mb-1.5 text-sm font-medium text-suave">{rotulo}</p>}
-      <div className={cx('flex items-center rounded-md border border-linha2 bg-[#0d1218]', compacto ? 'h-12 w-37' : 'h-13')}>
+      <div className={cx('flex items-center rounded-md border border-linha2 bg-poco', compacto ? 'h-12 w-37' : 'h-13')}>
         <BotaoIcone icone={Minus} rotulo="Diminuir quantidade" tamanho={20} className="size-11" disabled={valor <= UMA_UNIDADE} onClick={() => passo(-UMA_UNIDADE)} />
         <EntradaQuantidade valor={valor} aoMudar={aoMudar} rotulo={rotulo} unidade={compacto ? undefined : unidade} />
         <BotaoIcone icone={Plus} rotulo="Aumentar quantidade" tamanho={20} className="size-11" onClick={() => passo(UMA_UNIDADE)} />
@@ -230,7 +230,7 @@ export function Busca({ valor, aoMudar, rotulo, exemplo, ...props }: Nativo & { 
   return (
     <div className="relative" role="search">
       <Search size={21} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-fraca" aria-hidden />
-      <input ref={campo} type="search" enterKeyHint="search" aria-label={rotulo} placeholder={exemplo ?? rotulo} className="campo pr-12 pl-11" autoComplete="off" autoCorrect="off" spellCheck={false} value={valor} onChange={(e) => aoMudar(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} {...props} />
+      <input ref={campo} type="search" enterKeyHint="search" aria-label={rotulo} placeholder={exemplo ?? rotulo} className="campo pr-12 pl-11 text-ellipsis" autoComplete="off" autoCorrect="off" spellCheck={false} value={valor} onChange={(e) => aoMudar(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} {...props} />
       {valor && (
         <BotaoIcone
           icone={X}
@@ -249,7 +249,7 @@ export function Busca({ valor, aoMudar, rotulo, exemplo, ...props }: Nativo & { 
 
 export function Segmentos<T extends string>({ valor, aoMudar, opcoes, rotulo, className }: { valor: T; aoMudar: (v: T) => void; opcoes: readonly { valor: T; nome: ReactNode }[]; rotulo: string; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={rotulo} className={cx('flex rounded-md border border-linha bg-[#0d1218] p-1', className)}>
+    <div role="radiogroup" aria-label={rotulo} className={cx('flex rounded-md border border-linha bg-poco p-1', className)}>
       {opcoes.map((o) => (
         <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} onClick={() => aoMudar(o.valor)} className={cx('min-h-11 flex-1 rounded-[9px] px-2 text-sm font-semibold transition', o.valor === valor ? 'bg-chapa3 text-tinta shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_1px_4px_rgb(0_0_0/.5)]' : 'text-fraca')}>
           {o.nome}
@@ -266,8 +266,8 @@ export function Chave({ ligada, aoMudar, titulo, detalhe, disabled }: { ligada: 
         <span className="block font-medium">{titulo}</span>
         {detalhe && <span className="mt-0.5 block text-sm text-fraca">{detalhe}</span>}
       </span>
-      <span className={cx('relative h-8 w-13 shrink-0 rounded-full border transition', ligada ? 'border-transparent bg-acao' : 'border-linha2 bg-chapa3')} aria-hidden>
-        <span className={cx('absolute top-0.5 left-0.5 size-6.5 rounded-full bg-white shadow transition-transform', ligada && 'translate-x-5')} />
+      <span className={cx('relative h-8 w-13 shrink-0 rounded-full border transition', ligada ? 'border-transparent bg-destaque' : 'border-linha2 bg-chapa3')} aria-hidden>
+        <span className={cx('absolute top-0.5 left-0.5 size-6.5 rounded-full shadow transition', ligada ? 'translate-x-5 bg-fundo' : 'bg-suave')} />
       </span>
     </button>
   )
@@ -291,9 +291,9 @@ export function Filtros<T extends string>({ valor, aoMudar, opcoes, rotulo }: { 
   return (
     <div role="radiogroup" aria-label={rotulo} className="rolagem-lateral gap-2 py-1">
       {opcoes.map((o) => (
-        <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} onClick={() => aoMudar(o.valor)} className={cx('min-h-11 shrink-0 rounded-sm border px-3.5 text-sm font-semibold whitespace-nowrap transition', o.valor === valor ? 'border-destaque bg-destaque/15 text-destaque' : 'border-linha2 bg-chapa text-suave')}>
+        <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} onClick={() => aoMudar(o.valor)} className={cx('min-h-11 shrink-0 rounded-sm border px-3.5 text-sm font-semibold whitespace-nowrap transition', o.valor === valor ? 'border-prata bg-prata text-fundo' : 'border-linha2 bg-chapa text-suave')}>
           {o.nome}
-          {o.total !== undefined && <span className="numeros ml-1.5 font-medium opacity-75">{o.total}</span>}
+          {o.total !== undefined && <span className="ml-1.5 font-medium tabular-nums opacity-75">{o.total}</span>}
         </button>
       ))}
     </div>

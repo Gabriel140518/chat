@@ -15,7 +15,7 @@ import { Aviso, Botao, BotaoExterno, BotaoLink, cx, Etiqueta, EtiquetaStatus, Gi
 import { Opcao } from '@/ui/campos'
 import { Folha } from '@/ui/folha'
 import { Pagina, useVoltar } from '@/ui/layout'
-import { BotaoHex } from '@/ui/placaHex'
+import { BotaoMarca } from '@/ui/botaoMarca'
 import { Visualizador } from '@/ui/visualizador'
 import { estaVencido } from './comum'
 import { PainelInterno } from './etapaValores'
@@ -176,9 +176,9 @@ function Detalhe({ o }: { o: Orcamento }) {
       {(desatualizada || !versao) && (
         <div className="chapa mb-4 grid gap-3 p-4">
           <p className="text-sm text-suave">{versao ? 'Há mudanças que ainda não estão na imagem abaixo.' : 'Este orçamento ainda não tem imagem.'}</p>
-          <BotaoHex baixo icone={FileImage} ocupado={ocupado} onClick={() => void gerar()}>
+          <BotaoMarca baixo icone={FileImage} ocupado={ocupado} onClick={() => void gerar()}>
             GERAR ORÇAMENTO PNG
-          </BotaoHex>
+          </BotaoMarca>
         </div>
       )}
 
@@ -212,9 +212,9 @@ function Detalhe({ o }: { o: Orcamento }) {
             </Botao>
           ) : (
             <div className="mt-4 grid gap-2.5">
-              <BotaoHex icone={Share2} disabled={!paginas} onClick={() => void compartilhar(false)}>
+              <BotaoMarca icone={Share2} disabled={!paginas} onClick={() => void compartilhar(false)}>
                 COMPARTILHAR NO WHATSAPP
-              </BotaoHex>
+              </BotaoMarca>
               <div className="grid grid-cols-2 gap-2.5">
                 <Botao tom="contorno" icone={Download} disabled={!paginas} className="px-2! text-sm!" onClick={() => void compartilhar(true)}>
                   SALVAR IMAGEM

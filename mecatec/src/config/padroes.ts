@@ -1,8 +1,8 @@
 import type { Configuracoes } from '@/domain/tipos'
 import { EMPRESA_INICIAL } from './empresa'
 
-/** Azul elétrico do logotipo. */
-export const DESTAQUE_PADRAO = '#2F8FFF'
+/** Dourado champanhe da paleta oficial. */
+export const DESTAQUE_PADRAO = '#C6A66A'
 
 /**
  * Ponto de partida das configurações. Só há valor onde o pedido definiu um texto ou
@@ -13,7 +13,7 @@ export function configuracoesPadrao(): Configuracoes {
   return {
     id: 'app',
     empresa: structuredClone(EMPRESA_INICIAL),
-    logotipo: { modo: 'emblema', imagem: '' },
+    logotipo: { modo: 'horizontal', imagem: '' },
     cores: { destaque: DESTAQUE_PADRAO, documento: 'claro' },
     orcamento: {
       validadeDias: 10,

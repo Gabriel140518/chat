@@ -19,14 +19,14 @@ function CartaoItem({ item: i, mudar, aoEditar }: { item: ItemOrcamento; mudar: 
       <button type="button" onClick={aoEditar} className="flex w-full items-start gap-3 text-left" aria-label={`Editar ${i.descricao}`}>
         <span className="min-w-0 flex-1">
           <span className="block leading-snug font-semibold break-words">{i.descricao}</span>
-          <span className="numeros mt-0.5 block text-sm text-fraca">{[i.codigo, i.marca, `${formatarMoeda(i.unitario)}${i.tipo === 'peca' ? `/${i.unidade}` : ''}`].filter(Boolean).join(' · ')}</span>
+          <span className="mt-0.5 block text-sm text-fraca tabular-nums">{[i.codigo, i.marca, `${formatarMoeda(i.unitario)}${i.tipo === 'peca' ? `/${i.unidade}` : ''}`].filter(Boolean).join(' · ')}</span>
         </span>
         <PencilLine size={19} className="mt-1 shrink-0 text-fraca" aria-hidden />
       </button>
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <CampoQuantidade compacto semRotulo rotulo={`Quantidade de ${i.descricao}`} valor={i.quantidade} aoMudar={(quantidade) => mudar((o) => trocarItem(o, { ...i, quantidade }))} />
         <span className="numeros ml-auto text-right">
-          {linha.desconto > 0 && <span className="block text-sm text-ok">{textoDoDesconto(i)}</span>}
+          {linha.desconto > 0 && <span className="block font-sans text-sm text-ok">{textoDoDesconto(i)}</span>}
           <span className="block text-lg font-semibold">{formatarMoeda(linha.total)}</span>
         </span>
       </div>
@@ -56,7 +56,7 @@ export function Resumo({ orcamento: o }: { orcamento: Pick<Orcamento, 'itens' | 
       </dl>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 border-t border-linha pt-3">
         <span className="pb-0.5 font-semibold">Total do orçamento</span>
-        <strong className="numeros ml-auto font-display text-2xl leading-none font-bold" data-teste="total">
+        <strong className="ml-auto font-display text-2xl leading-none font-semibold tabular-nums" data-teste="total">
           {formatarMoeda(c.total)}
         </strong>
       </div>
@@ -145,7 +145,7 @@ export function EtapaValores({ orcamento: o, mudar, irPara }: { orcamento: Orcam
           <div>
             <p className="mb-1.5 text-sm font-medium text-suave">Aplicar sobre</p>
             <Segmentos rotulo="Base do desconto" valor={base} aoMudar={(b) => mudarDesconto({ base: b })} opcoes={BASES} />
-            <p className="numeros mt-2 text-xs text-fraca">
+            <p className="mt-2 text-xs text-fraca tabular-nums">
               Disponível nesta base: {formatarMoeda(c.baseDesconto)}
               {c.descontoItens > 0 && ', já sem os descontos dos itens'}.
             </p>

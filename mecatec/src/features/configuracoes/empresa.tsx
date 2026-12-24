@@ -66,7 +66,7 @@ export function ImportarDocumento({ aoImportar }: { aoImportar: (d: DadosImporta
         <div role="status" className="flex items-center gap-3 rounded-md border border-linha bg-chapa px-4 py-3 text-sm">
           <Girando />
           <span className="flex-1">{progresso.texto}</span>
-          <span className="numeros text-fraca">{Math.round(progresso.parte * 100)}%</span>
+          <span className="text-fraca tabular-nums">{Math.round(progresso.parte * 100)}%</span>
         </div>
       ) : (
         <Botao tom="texto" tamanho="p" icone={ClipboardPaste} onClick={() => setColando(true)}>

@@ -43,7 +43,7 @@ export function PassosDeInstalacao() {
       <ol className="chapa divide-y divide-linha">
         {PASSOS.map((p, i) => (
           <li key={p.titulo} className="flex gap-3.5 px-4 py-4">
-            <span className="chanfro grid size-9 shrink-0 place-items-center bg-linear-to-b from-[color-mix(in_srgb,var(--destaque-acao)_82%,#fff)] to-(--destaque-acao) font-display text-sm font-bold text-white" aria-hidden>
+            <span className="faceta metal grid size-9 shrink-0 place-items-center font-display text-sm font-semibold [--alto:2.25rem]" aria-hidden>
               {i + 1}
             </span>
             <span className="min-w-0">

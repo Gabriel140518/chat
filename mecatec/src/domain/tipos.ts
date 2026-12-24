@@ -310,7 +310,7 @@ export type ModoMargem = 'markup' | 'margem'
 export interface Configuracoes {
   id: 'app'
   empresa: Empresa
-  logotipo: { modo: 'emblema' | 'horizontal' | 'proprio'; imagem: string }
+  logotipo: { modo: 'horizontal' | 'assinatura' | 'emblema' | 'proprio'; imagem: string }
   cores: { destaque: string; documento: 'claro' | 'grafite' }
   orcamento: {
     validadeDias: number

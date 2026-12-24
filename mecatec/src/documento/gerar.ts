@@ -1,7 +1,7 @@
 /** Transforma o documento em imagens PNG de alta resolução. */
-import emblema from '@/assets/brand/emblema.webp'
-import horizontal from '@/assets/brand/logo-horizontal.svg?raw'
-import simbolo from '@/assets/brand/simbolo.svg?raw'
+import emblema from '@/assets/brand/emblema-anterior.webp'
+import assinatura from '@/assets/brand/horizontal-assinatura-prata.svg?raw'
+import horizontal from '@/assets/brand/horizontal-institucional-prata.svg?raw'
 import type { Configuracoes, DocumentoOrcamento } from '@/domain/tipos'
 import { FAMILIAS } from './desenho'
 import { diagramar, LARGURA, type Recursos } from './diagramar'
@@ -15,7 +15,7 @@ export interface PaginaGerada {
 
 /** 2160 px de largura: nítido na tela e ainda dentro do limite de canvas do iPhone. */
 const ESCALA = 2
-const PESOS = { texto: [400, 500, 600, 700], display: [600, 700] }
+const PESOS = { texto: [400, 500, 600, 700], display: [300, 600], mono: [500, 700] }
 
 async function carregarFontes() {
   const pedidos = (Object.keys(PESOS) as (keyof typeof PESOS)[]).flatMap((f) => PESOS[f].map((p) => document.fonts.load(`${p} 24px ${FAMILIAS[f]}`, 'Açã0123')))
@@ -40,13 +40,13 @@ async function carregarSvg(texto: string, largura: number): Promise<{ img: HTMLI
 }
 
 async function carregarRecursos({ logotipo }: Configuracoes): Promise<Recursos> {
-  const s = await carregarSvg(simbolo, 256)
-  if (logotipo.modo === 'horizontal') {
-    const h = await carregarSvg(horizontal, 1200)
-    return { logo: h.img, logoLargura: h.largura, logoAltura: h.altura, simbolo: s.img }
+  const proprio = logotipo.modo === 'proprio' && logotipo.imagem
+  if (proprio || logotipo.modo === 'emblema') {
+    const img = await carregarImagem(proprio || emblema)
+    return { logo: img, logoLargura: img.naturalWidth, logoAltura: img.naturalHeight }
   }
-  const img = await carregarImagem(logotipo.modo === 'proprio' && logotipo.imagem ? logotipo.imagem : emblema)
-  return { logo: img, logoLargura: img.naturalWidth, logoAltura: img.naturalHeight, simbolo: s.img }
+  const { img, largura, altura } = await carregarSvg(logotipo.modo === 'assinatura' ? assinatura : horizontal, 1200)
+  return { logo: img, logoLargura: largura, logoAltura: altura }
 }
 
 /** Nome sem acentos nem espaços, seguro em qualquer aplicativo. */

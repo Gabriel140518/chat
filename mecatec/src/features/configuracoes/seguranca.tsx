@@ -86,7 +86,7 @@ export function TelaSeguranca() {
           )}
         >
           <p className="text-suave">Se esquecer a senha, só este código libera o aplicativo. Ele não será mostrado de novo.</p>
-          <p className="my-5 rounded-md border border-destaque/50 bg-destaque/10 py-5 text-center font-display text-xl font-bold tracking-wider select-all" data-teste="codigo-recuperacao">
+          <p className="my-5 rounded-md border border-destaque/50 bg-destaque/10 py-5 text-center font-mono text-lg font-bold tracking-wider select-all" data-teste="codigo-recuperacao">
             {codigo}
           </p>
           <Botao tom="contorno" largo icone={Copy} onClick={() => navigator.clipboard.writeText(codigo).then(() => avisar('Código copiado.'), () => avisar('Não foi possível copiar. Anote à mão.', { tom: 'info' }))}>

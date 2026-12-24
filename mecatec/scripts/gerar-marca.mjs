@@ -13,9 +13,9 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ler = (arquivo, mime) =>
   `data:${mime};base64,${fs.readFileSync(path.join(raiz, 'brand', arquivo)).toString('base64')}`
 
-const icone = ler('icone.svg', 'image/svg+xml')
-const maskable = ler('icone-maskable.svg', 'image/svg+xml')
-const emblema = ler('emblema-oficial.png', 'image/png')
+// O ícone oficial ocupa o quadrado inteiro e deixa o símbolo na área segura: serve também de maskable.
+const icone = ler('icone-aplicativo.svg', 'image/svg+xml')
+const logotipo = ler('principal-assinatura-metalico.svg', 'image/svg+xml')
 
 const ICONES = [
   ['icons/apple-touch-icon-120.png', 120, icone],
@@ -25,7 +25,7 @@ const ICONES = [
   ['icons/favicon-32.png', 32, icone],
   ['icons/icon-192.png', 192, icone],
   ['icons/icon-512.png', 512, icone],
-  ['icons/icon-maskable-512.png', 512, maskable],
+  ['icons/icon-maskable-512.png', 512, icone],
 ]
 
 /** Largura e altura em pontos, densidade e modelos atendidos (retrato). */
@@ -51,7 +51,7 @@ const navegador = await chromium.launch(
 for (const [destino, lado, origem] of ICONES) {
   const pagina = await navegador.newPage({ viewport: { width: lado, height: lado } })
   await pagina.setContent(
-    `<style>*{margin:0}body{background:#0A0D12}img{display:block;width:${lado}px;height:${lado}px}</style><img src="${origem}">`,
+    `<style>*{margin:0}body{background:#08090B}img{display:block;width:${lado}px;height:${lado}px}</style><img src="${origem}">`,
   )
   await pagina.locator('img').evaluate((img) => img.decode())
   await pagina.screenshot({ path: path.join(raiz, 'public', destino) })
@@ -62,7 +62,7 @@ for (const [w, h, dpr] of TELAS) {
   const pagina = await navegador.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr })
   // Mesmo fundo e mesma posição da abertura em index.html, para a transição não "piscar".
   await pagina.setContent(
-    `<style>*{margin:0}body{height:${h}px;background:#0A0D12;display:grid;place-items:center}img{width:min(82vw,360px)}</style><img src="${emblema}">`,
+    `<style>*{margin:0}body{height:${h}px;background:#08090B;display:grid;place-items:center}img{width:min(76vw,320px)}</style><img src="${logotipo}">`,
   )
   await pagina.locator('img').evaluate((img) => img.decode())
   // Paleta de 255 cores: um terço do tamanho, sem perda visível.
@@ -73,5 +73,5 @@ for (const [w, h, dpr] of TELAS) {
 }
 
 await navegador.close()
-fs.copyFileSync(path.join(raiz, 'brand', 'icone.svg'), path.join(raiz, 'public', 'icons', 'favicon.svg'))
+fs.copyFileSync(path.join(raiz, 'brand', 'icone-aplicativo.svg'), path.join(raiz, 'public', 'icons', 'favicon.svg'))
 console.log(`Marca gerada: ${ICONES.length} ícones e ${TELAS.length} telas de abertura.`)

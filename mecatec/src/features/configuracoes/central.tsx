@@ -4,8 +4,8 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { procurarAtualizacao, prontoSemInternet } from '@/app/atualizacao'
 import { useConsulta, useDados } from '@/app/dados'
 import { estaInstalado } from '@/app/instalacao'
-import horizontal from '@/assets/brand/logo-horizontal.svg'
-import simbolo from '@/assets/brand/simbolo.svg'
+import logotipo from '@/assets/brand/principal-assinatura-metalico.svg'
+import simbolo from '@/assets/brand/simbolo-metalico.svg'
 import { VERSAO_CATALOGO } from '@/catalogo/versao'
 import { ultimoBackup } from '@/data/backup'
 import { lerBloqueio } from '@/data/bloqueio'
@@ -57,12 +57,12 @@ export function TelaInstalar() {
 }
 
 const PALETA = [
-  { nome: 'Preto grafite', cor: '#0A0D12' },
-  { nome: 'Chapa', cor: '#181F29' },
-  { nome: 'Cinza metálico', cor: '#B8C3D0' },
-  { nome: 'Branco', cor: '#F3F6FA' },
-  { nome: 'Azul elétrico', cor: '#2F8FFF' },
-  { nome: 'Azul profundo', cor: '#0A2A66' },
+  { nome: 'Preto profundo', cor: '#08090B' },
+  { nome: 'Grafite', cor: '#17191D' },
+  { nome: 'Prata metálico', cor: '#C7CBD0' },
+  { nome: 'Prata claro', cor: '#E8EAED' },
+  { nome: 'Dourado champanhe', cor: '#C6A66A' },
+  { nome: 'Dourado escuro', cor: '#927343' },
 ]
 
 const RESPOSTAS = { atual: 'Você já está na versão mais recente.', 'sem-conexao': 'Sem conexão agora. Tente mais tarde.', indisponivel: 'A atualização automática não está disponível neste endereço.' }
@@ -81,9 +81,9 @@ export function TelaSobre() {
   return (
     <Pagina titulo="Sobre o aplicativo" voltar="/configuracoes">
       <div className="chapa grid justify-items-center gap-2 px-6 py-8 text-center">
-        <img src={horizontal} alt="MECATEC" className="w-full max-w-72" />
+        <img src={logotipo} alt="MECATEC" width={926} height={398} className="h-auto w-full max-w-72" />
         <p className="mt-2 text-sm text-fraca">Sistema de orçamentos automotivos</p>
-        <p className="numeros text-sm text-fraca">
+        <p className="text-sm text-fraca tabular-nums">
           Versão {__VERSAO_APP__} · catálogo {VERSAO_CATALOGO}
         </p>
       </div>
@@ -112,7 +112,7 @@ export function TelaSobre() {
       <Secao titulo="Identidade visual">
         <div className="chapa p-4">
           <div className="mb-4 flex items-center gap-4">
-            <img src={simbolo} alt="Símbolo MECATEC" className="size-16" />
+            <img src={simbolo} alt="Símbolo MECATEC" width={240} height={120} className="h-auto w-20" />
             <p className="text-sm text-fraca">Símbolo e paleta oficial. Toque em uma cor para copiar o código.</p>
           </div>
           <ul className="grid grid-cols-3 gap-2.5">

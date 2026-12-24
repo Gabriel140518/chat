@@ -9,7 +9,7 @@ import { formatarItens } from '@/domain/validacao'
 import { avisar, avisarErro } from '@/ui/avisos'
 import { Botao, BotaoLink, cx, Vazio } from '@/ui/base'
 import { Pagina, useVoltar } from '@/ui/layout'
-import { BotaoHex } from '@/ui/placaHex'
+import { BotaoMarca } from '@/ui/botaoMarca'
 import { EtapaCliente, EtapaVeiculo } from './etapaCadastro'
 import { EtapaFinal } from './etapaFinal'
 import { EtapaItens } from './etapaItens'
@@ -70,14 +70,14 @@ export function TelaEditor() {
       fixo={<BarraDeEtapas orcamento={o} irPara={irPara} />}
       rodape={
         o.etapa === 5 ? (
-          <BotaoHex baixo icone={FileImage} ocupado={ocupado} detalhe={`Gera a imagem PNG · ${formatarMoeda(o.total)}`} onClick={() => void concluir()}>
+          <BotaoMarca baixo icone={FileImage} ocupado={ocupado} detalhe={`Gera a imagem PNG · ${formatarMoeda(o.total)}`} onClick={() => void concluir()}>
             {ocupado ? 'FINALIZANDO' : 'FINALIZAR ORÇAMENTO'}
-          </BotaoHex>
+          </BotaoMarca>
         ) : (
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-fraca">{o.itens.length ? `Total · ${formatarItens(o.itens.length)}` : 'Total'}</p>
-              <p className={cx('numeros truncate font-display leading-tight font-bold', formatarMoeda(o.total).length > 11 ? 'text-lg' : 'text-xl')} data-teste="total-corrente">
+              <p className={cx('truncate font-display tabular-nums leading-tight font-semibold', formatarMoeda(o.total).length > 11 ? 'text-lg' : 'text-xl')} data-teste="total-corrente">
                 {formatarMoeda(o.total)}
               </p>
             </div>

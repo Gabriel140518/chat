@@ -16,7 +16,7 @@ import { FolhaItem, itemAvulso, itemDaPeca, itemDoServico } from './folhaItem'
 import type { Mudar } from './useEditor'
 
 const TEXTOS = {
-  peca: { busca: 'Buscar peça', exemplo: 'Peça, código, medida ou aplicação', adicionados: 'Peças no orçamento', avulso: 'Peça avulsa', sugestoes: 'Mais comuns' },
+  peca: { busca: 'Buscar peça', exemplo: 'Peça, código ou aplicação', adicionados: 'Peças no orçamento', avulso: 'Peça avulsa', sugestoes: 'Mais comuns' },
   servico: { busca: 'Buscar serviço', exemplo: 'Serviço ou sistema', adicionados: 'Serviços no orçamento', avulso: 'Serviço avulso', sugestoes: 'Mais comuns' },
 }
 
@@ -53,10 +53,10 @@ export function LinhaDoItem({ item: i, aoTocar }: { item: ItemOrcamento; aoTocar
       <button type="button" onClick={aoTocar} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-chapa3">
         <span className="min-w-0 flex-1">
           <span className="block leading-snug font-semibold break-words">{i.descricao}</span>
-          <span className="numeros mt-0.5 block text-sm text-fraca">
-            {[i.codigo, `${formatarQuantidade(i.quantidade)}${i.tipo === 'peca' ? ` ${i.unidade}` : ''} × ${formatarMoeda(i.unitario)}`].filter(Boolean).join(' · ')}
+          <span className="mt-0.5 block text-sm text-fraca tabular-nums">
+            {[i.codigo, `${formatarQuantidade(i.quantidade)}${i.tipo === 'peca' ? `\u00a0${i.unidade}` : ''}\u00a0×\u00a0${formatarMoeda(i.unitario)}`].filter(Boolean).join(' · ')}
           </span>
-          {linha.desconto > 0 && <span className="numeros block text-sm text-ok">{textoDoDesconto(i)}</span>}
+          {linha.desconto > 0 && <span className="block text-sm text-ok tabular-nums">{textoDoDesconto(i)}</span>}
         </span>
         <span className="numeros shrink-0 font-semibold">{formatarMoeda(linha.total)}</span>
         <PencilLine size={18} className="shrink-0 text-fraca" aria-hidden />

@@ -52,7 +52,7 @@ export function TelaCatalogo() {
       fixo={
         <div className="grid gap-2.5">
           <Segmentos rotulo="Tipo de catálogo" valor={tipo} aoMudar={(t) => { setParametros(t === 'servico' ? { tipo: t } : {}, { replace: true }); setBusca('') }} opcoes={[{ valor: 'peca', nome: 'Peças' }, { valor: 'servico', nome: 'Serviços' }]} />
-          <Busca valor={busca} aoMudar={setBusca} rotulo={tipo === 'peca' ? 'Buscar peça' : 'Buscar serviço'} exemplo={tipo === 'peca' ? 'Nome, código, marca ou medida' : 'Serviço ou sistema'} />
+          <Busca valor={busca} aoMudar={setBusca} rotulo={tipo === 'peca' ? 'Buscar peça' : 'Buscar serviço'} exemplo={tipo === 'peca' ? 'Nome, código ou medida' : 'Serviço ou sistema'} />
         </div>
       }
     >
@@ -87,7 +87,7 @@ export function TelaCatalogo() {
                   </Selo>
                   <span>
                     <span className="block text-sm leading-tight font-semibold">{c.nome}</span>
-                    <span className="numeros mt-0.5 block text-xs text-fraca">{formatarItens(contagem.get(c.id) ?? 0)}</span>
+                    <span className="mt-0.5 block text-xs text-fraca tabular-nums">{formatarItens(contagem.get(c.id) ?? 0)}</span>
                   </span>
                 </Link>
               </li>

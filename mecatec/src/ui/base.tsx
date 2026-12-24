@@ -11,7 +11,7 @@ export const cx = (...classes: (string | false | null | undefined)[]) => classes
 type Tom = 'acao' | 'contorno' | 'suave' | 'perigo' | 'texto'
 
 const TONS: Record<Tom, string> = {
-  acao: 'bg-acao text-white shadow-[inset_0_1px_0_rgb(255_255_255/.22),0_8px_20px_-12px_var(--destaque-puro)] active:brightness-90',
+  acao: 'metal active:brightness-90',
   contorno: 'border border-linha2 bg-chapa2 text-tinta active:bg-chapa3',
   suave: 'bg-chapa3 text-tinta active:brightness-125',
   perigo: 'border border-erro/45 bg-erro/10 text-erro active:bg-erro/20',
@@ -82,7 +82,12 @@ export function Secao({ titulo, acao, children, className }: { titulo?: ReactNod
     <section className={cx('mt-7', className)}>
       {(titulo || acao) && (
         <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3">
-          {titulo && <h2 className="font-display text-base font-semibold">{titulo}</h2>}
+          {titulo && (
+            <h2 className="flex min-w-0 items-center gap-2.5 font-display text-base font-semibold">
+              <i className="lamina" aria-hidden />
+              {titulo}
+            </h2>
+          )}
           {acao}
         </div>
       )}
@@ -137,14 +142,14 @@ export function Linha({ icone, titulo, detalhe, fim, seta, para, aoTocar, seleci
   )
 }
 
-/** Moldura chanfrada para ícones de categoria e atalhos. */
+/** Faceta inclinada para ícones de categoria e atalhos. */
 export const Selo = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <span className={cx('chanfro grid size-11 shrink-0 place-items-center bg-linear-to-b from-[color-mix(in_srgb,var(--destaque-acao)_46%,#0a0d12)] to-[color-mix(in_srgb,var(--destaque-escuro)_80%,#05070b)] text-destaque', className)}>{children}</span>
+  <span className={cx('faceta grid size-11 shrink-0 place-items-center bg-linear-to-b from-[#2b2f36] to-[#1a1c21] text-prata', className)}>{children}</span>
 )
 
 const CORES_STATUS = {
-  neutro: 'border-linha2 bg-chapa3 text-suave',
-  info: 'border-destaque/40 bg-destaque/12 text-destaque',
+  neutro: 'border-linha2 bg-chapa3 text-fraca',
+  info: 'border-suave/45 bg-suave/12 text-prata',
   alerta: 'border-alerta/40 bg-alerta/12 text-alerta',
   ok: 'border-ok/40 bg-ok/12 text-ok',
   erro: 'border-erro/40 bg-erro/12 text-erro',
@@ -164,7 +169,7 @@ export function Placa({ texto, grande = false }: { texto: string; grande?: boole
   if (!texto) return null
   const anterior = tipoDePlaca(texto) === 'anterior'
   return (
-    <span className={cx('inline-flex shrink-0 flex-col overflow-hidden rounded-[5px] border-[1.5px] border-black text-center font-display font-bold text-[#10151d] shadow-[0_0_0_1px_#56657a]', anterior ? 'bg-[#c9ced6]' : 'bg-white', grande ? 'min-w-32 text-lg' : 'min-w-21 text-[0.8125rem]')}>
+    <span className={cx('inline-flex shrink-0 flex-col overflow-hidden rounded-[5px] border-[1.5px] border-black text-center font-mono font-bold text-[#101114] shadow-[0_0_0_1px_#50555f]', anterior ? 'bg-[#c9ced6]' : 'bg-white', grande ? 'min-w-32 text-lg' : 'min-w-21 text-[0.8125rem]')}>
       {!anterior && <span className={cx('w-full bg-[#17408f]', grande ? 'h-2.5' : 'h-1.5')} aria-hidden />}
       <span className={cx('leading-none', grande ? 'px-3 py-2' : 'px-1.5 py-1')}>{formatarPlaca(texto)}</span>
     </span>

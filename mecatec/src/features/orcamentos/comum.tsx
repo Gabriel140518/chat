@@ -22,7 +22,7 @@ export function LinhaOrcamento({ orcamento: o, semCliente }: { orcamento: Orcame
       seta={false}
       titulo={
         <span className="flex items-baseline gap-2">
-          <span className="numeros font-display text-sm text-destaque">{formatarNumero(o.numero, o.demonstracao)}</span>
+          <span className="numeros text-sm text-destaque">{formatarNumero(o.numero, o.demonstracao)}</span>
           <span className="min-w-0 flex-1 truncate">{semCliente ? veiculo || 'Sem veículo' : (o.cliente?.nome ?? 'Cliente a definir')}</span>
           <span className="numeros shrink-0">{formatarMoeda(o.total)}</span>
         </span>

@@ -48,7 +48,7 @@ export function LinhaCliente({ cliente, veiculos, para, aoTocar }: { cliente: Cl
       titulo={cliente.nome}
       detalhe={
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span className="numeros">{formatarTelefone(cliente.telefone || cliente.whatsapp) || 'Sem telefone'}</span>
+          <span className="tabular-nums">{formatarTelefone(cliente.telefone || cliente.whatsapp) || 'Sem telefone'}</span>
           {veiculos.slice(0, 3).map((v) => (v.placa ? <Placa key={v.id} texto={v.placa} /> : <span key={v.id}>{v.modelo}</span>))}
           {veiculos.length > 3 && <span>+{veiculos.length - 3}</span>}
         </span>

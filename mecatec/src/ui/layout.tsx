@@ -67,11 +67,11 @@ export function BarraDeAbas() {
         {ABAS.map((aba) =>
           aba ? (
             <li key={aba.para}>
-              <NavLink to={aba.para} end={aba.para === '/'} className={({ isActive }) => cx('relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold transition active:opacity-60', isActive ? 'text-destaque' : 'text-fraca')}>
+              <NavLink to={aba.para} end={aba.para === '/'} className={({ isActive }) => cx('relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold transition active:opacity-60', isActive ? 'text-tinta' : 'text-fraca')}>
                 {({ isActive }) => (
                   <>
                     <span className={cx('absolute top-0 h-0.5 w-9 rounded-full bg-destaque transition-opacity', isActive ? 'opacity-100' : 'opacity-0')} aria-hidden />
-                    <aba.Icone size={23} strokeWidth={isActive ? 2.1 : 1.8} aria-hidden />
+                    <aba.Icone size={23} strokeWidth={1.8} className={isActive ? 'text-destaque' : undefined} aria-hidden />
                     {aba.nome}
                   </>
                 )}
@@ -79,8 +79,8 @@ export function BarraDeAbas() {
             </li>
           ) : (
             <li key="novo" className="grid justify-items-center">
-              <button type="button" aria-label="Novo orçamento" className="placa-hex -mt-4 mb-1.5 h-14 w-16 [--corte:50%] [--ponta:15px]" onClick={() => navegar('/orcamentos/novo/editar')}>
-                <Plus size={27} strokeWidth={2.6} aria-hidden />
+              <button type="button" aria-label="Novo orçamento" className="base-m -mt-4 mb-1.5 h-13 w-[min(4.75rem,19vw)]" onClick={() => navegar('/orcamentos/novo/editar')}>
+                <Plus size={27} strokeWidth={2.2} aria-hidden />
               </button>
             </li>
           ),

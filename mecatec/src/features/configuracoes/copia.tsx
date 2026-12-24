@@ -199,7 +199,7 @@ function FolhaRestaurar({ backup, aoFechar, aoConcluir }: { backup: Backup; aoFe
       )}
     >
       <p className="text-sm text-suave">Cópia de {formatarInstante(r.geradoEm)}, com:</p>
-      <ul className="numeros mt-2 mb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+      <ul className="tabular-nums mt-2 mb-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         {(Object.keys(NOMES) as (keyof typeof NOMES)[]).map((k) => (
           <li key={k} className="flex justify-between gap-2 border-b border-linha py-1.5">
             <span className="text-fraca first-letter:uppercase">{NOMES[k]}</span>
