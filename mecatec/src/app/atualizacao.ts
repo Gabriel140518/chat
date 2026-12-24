@@ -40,6 +40,16 @@ export async function registrarServiceWorker() {
   })
 }
 
+/** Logo que a conexão volta, o primeiro pedido às vezes ainda falha no Safari: tenta mais uma vez. */
+export async function buscarNovidade(r: Pick<ServiceWorkerRegistration, 'update'>, pausa = 1000) {
+  try {
+    await r.update()
+  } catch {
+    await new Promise((seguir) => setTimeout(seguir, pausa))
+    await r.update()
+  }
+}
+
 export type ResultadoAtualizacao = 'atual' | 'encontrada' | 'sem-conexao' | 'indisponivel'
 
 /** Espera a versão nova terminar de baixar; falso se o download foi interrompido. */
@@ -53,7 +63,7 @@ const baixou = (novo: ServiceWorker) =>
 export async function procurarAtualizacao(): Promise<ResultadoAtualizacao> {
   if (!registro) return 'indisponivel'
   try {
-    await registro.update()
+    await buscarNovidade(registro)
   } catch {
     return 'sem-conexao'
   }

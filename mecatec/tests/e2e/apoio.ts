@@ -23,8 +23,9 @@ export const test = base.extend<{ app: Aplicativo; erros: string[] }>({
     async ({ page, browserName }, usar) => {
       const erros: string[] = []
       page.on('console', (m) => {
-        // O WebKit registra no console cada pedido que falha por falta de conexão.
-        const esperado = browserName === 'webkit' && semConexao.has(page) && m.text().startsWith('Failed to load resource')
+        // O WebKit registra cada pedido que falha por falta de conexão e cada busca de versão
+        // nova que não deu certo. O aplicativo trata as duas situações.
+        const esperado = browserName === 'webkit' && m.text().startsWith('Failed to load resource') && (semConexao.has(page) || m.location().url.endsWith('/sw.js'))
         if (m.type() === 'error' && !esperado) erros.push(`${m.text()} ${m.location().url}`.trim())
       })
       page.on('pageerror', (e) => erros.push(e.stack ?? e.message))
