@@ -25,7 +25,7 @@ VEL = {}     # planos em câmera lenta: nome e velocidade
 @functools.lru_cache(24)
 def exr(nome, k): return le(Q / nome / f'{k:04d}.exr')
 @functools.lru_cache(32)
-def prontos(nome): return sorted(int(p.stem) for p in (Q / nome).glob('????.exr'))
+def prontos(nome): return sorted(int(p.stem) for p in (Q / nome).glob('????.exr') if (nome, p.stem) != ('freio', '0000'))     # o primeiro quadro do freio sai sem borrão de giro
 def fluxo(a, b):
     g = lambda m: (np.clip(cv2.resize(m, (m.shape[1] // 2, m.shape[0] // 2), interpolation=cv2.INTER_AREA).mean(-1) * 2.5, 0, None) ** .45 * 200).clip(0, 255).astype(np.uint8); d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1); q = d.calc(g(a), g(b), None); return cv2.resize(q, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR) * 2
 @functools.lru_cache(8)
@@ -93,7 +93,13 @@ def assinatura(t):
     for i, c in enumerate(('Imagens em simulação 3D.', 'Trilha: The Complex, Kevin MacLeod, incompetech.com, CC BY 4.0.')): A = glifo(((c, IN),), 19 if V else 17); poe(F, A, PRATA, cx - A.shape[1] / 2, (1500 if V else 988) + i * 27, .62 * sua(lim(t, TL + 1.1, TL + 1.6)))
     return F * np.float32(k)
 # ------------------------------------------------ textos
-def etiqueta(F, t, t0, t1, txt): return linha(F, t, ((txt, MN),), 27, MX, YL - 6, t0 + .02, t1, OURO, .14)
+OURO_C = OURO * np.float32(.55) + BRANCO * np.float32(.45)     # dourado mais claro: legível no celular
+@functools.lru_cache(8)
+def mancha(n): m = np.zeros((H, W), np.float32); cv2.rectangle(m, (MX - 10, YL - 36), (MX + int(n * 22.2) + 10, YL + 2), 1., -1); return cv2.GaussianBlur(m, (0, 0), 26)[..., None]
+def etiqueta(F, t, t0, t1, txt):
+    k = sua(lim(t, t0, t0 + .3)) * (1 - sua(lim(t, t1 - .3, t1))) if t1 - t0 > 2 else 0.      # sombra só sobre o drone, onde o fundo é claro
+    if k > 0: F = F * (1 - np.float32(.55 * k) * mancha(len(txt)))
+    return linha(F, t, ((txt, MN),), 30, MX, YL - 8, t0 + .02, t1, OURO_C, .14)
 def titulo(F, t, t0, t1, linhas, px=78):
     for i, p in enumerate(linhas): linha(F, t, (p,), px, MX, YT + i * px * 1.22, t0 + i * .11, t1)
     return F

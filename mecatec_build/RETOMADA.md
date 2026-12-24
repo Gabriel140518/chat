@@ -10,8 +10,8 @@ A 24 quadros por segundo e 104 bpm (compasso de 2,308 s, compasso 0 em 9,40 s), 
 
 Passos:
 A. Os 686 quadros do voo já estão prontos em `$S/galpao/h`.
-B. `$S/galpao/det.sh` (closes do Opala, `galpao/detalhe.py`) e `$S/galpao/pec.sh` (peças, `galpao/pecas.py`) gravam EXR em `$S/galpao/det/q/<plano>`. Os prontos são pulados: se pararem, basta rodar de novo.
-C. `$S/galpao/est.sh` monta os trechos que não dependem dos closes (partes de 1 s em `$S/galpao/premium_h.mkv.partes`). Depois dos closes: `galpao/filme_premium.py h $S filme $S/galpao/premium_h.mkv` monta o resto e junta tudo. `galpao/filme_premium.py h $S faltam` mostra quantos quadros de cada close estão prontos. Se um close ganhar quadros novos, apague as partes dele antes de montar de novo.
+B. `$S/galpao/det3.sh` (closes do Opala, `galpao/detalhe.py`; ordem nova, com capô e lanterna refeitos) e `$S/galpao/pec.sh` (peças, `galpao/pecas.py`) gravam EXR em `$S/galpao/det/q/<plano>`. Os prontos são pulados: se pararem, basta rodar de novo. Depois de `ETAPA2` em `det3.log` já dá para montar.
+C. `$S/galpao/vigia.py` (log `vigia.log`) monta sozinho cada parte de 1 s em `$S/galpao/premium_h.mkv.partes` assim que os closes dela ficam prontos e termina com `TODAS AS PARTES`. Peças que giram (turbo, engrenagens, freio) só são aceitas com vão de 2 quadros se o nome estiver em `$S/galpao/gap2_ok`. No fim: `galpao/filme_premium.py h $S filme $S/galpao/premium_h.mkv` monta o resto e junta tudo. `galpao/filme_premium.py h $S faltam` mostra quantos quadros de cada close estão prontos. Se um close ganhar quadros novos, apague as partes dele antes de montar de novo.
    * Precisam de todos os quadros: grade, capo, turbo, engrenagens, freio (reflexo rápido ou peça girando).
    * Nos outros, um quadro sim, um não já basta: o do meio sai por interpolação de movimento.
 D. Som: `galpao/som_premium.py $S/motor/ronco_final.wav $S/audio/ronco_opala.wav $S/audio/The_Complex.mp3 $S/galpao/som_premium.wav` (já gravado).
