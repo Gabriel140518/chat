@@ -32,6 +32,7 @@ PNG e JPG são imagens, não vetores. Para plotagem, bordado, corte ou gravaçã
 * **Fachada e placas:** `05_FACHADA/VETORES_PRODUCAO` e as pranchas.
 * **Brindes:** a pasta do item em `04_BRINDES/ARTES_PRODUCAO`.
 * **Redes sociais:** `07_IDENTIDADE_DIGITAL`.
+* **Quem vai usar o aplicativo de orçamentos:** `08_ORCAMENTOS/VIDEO_COMO_USAR` (vídeo de 2 minutos) e `COMO_INSTALAR_NO_IPHONE.txt`.
 
 ## O que falta validar antes de produzir
 

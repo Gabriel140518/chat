@@ -1,5 +1,23 @@
 # Estado do trabalho (para a retomada automática)
 
+## Em andamento: vídeo do galpão em vertical (pedido de 24/12, 16:09 UTC)
+
+Pedido: "faz a versão vertical com esse mesmo final" (9:16, para Status e Reels). S = pasta de rascunho da sessão.
+* Voo com enquadramento próprio (`voo.py`, trajetória `CHV`): `$S/galpao/voo_v.sh` grava em `$S/galpao/v`, quadros prontos são pulados, termina com `FIM_VOO_V` em `voo_v.log`. Quadros pares no geral; todos entre 150 e 240.
+* Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`). Gravar em `$S/galpao/det/qv`.
+* Montagem: `filme_premium.py v $S ...`, som igual ao da horizontal (`$S/galpao/som_premium.wav`), `finaliza_premium.sh v $S $S/venv/bin/python`.
+* No fim: conferir, enviar com SendUserFile, commit, push, texto do PR 1 e desativar o agendamento "Continuar vídeos MECATEC".
+
+## Vídeo "como usar o aplicativo" (pedido de 24/12, 16:10 UTC): entregue em 24/12, 16:58 UTC
+
+Em `MECATEC_PREMIUM/08_ORCAMENTOS/VIDEO_COMO_USAR`. Vertical, 121,5 s, 9 passos, narração com voz sintética. Tudo em `mecatec_build/tutorial`:
+1. `falas.py <modelo Kokoro> <pasta> <parte> <de>` gera a narração e `falas.py junta <pasta>` grava as durações (sherpa-onnx 1.13.8; a versão 2 não faz a fonética do português).
+2. `captura.js <pasta das falas> ensaio <eventos.json>` roda o roteiro (`roteiro.js`) sobre o aplicativo real e anota os sons; `captura.js ... trecho <a> <b> <arquivo>` grava os quadros (3.258; a montagem usa 3.251). `folha` e `quadro` servem de prévia.
+3. `abertura.py <pasta do vídeo da marca> abre|fim <a> <b> <arquivo>` grava abertura (252 quadros) e assinatura (142).
+4. `som.py` faz a mixagem: a assinatura cai no compasso 49, onde entra o final da música.
+5. `finaliza.sh <pasta>` junta tudo e grava 1080x1920 e a versão de WhatsApp.
+Junto com o vídeo, o aplicativo ganhou uma faixa escura fixa sob a barra de status do iPhone (o texto rolava por cima do relógio). 30 de 30 verificações aprovadas.
+
 ## Vídeo do galpão v3 (pedido de 24/12, 13:14 UTC): entregue em 24/12, 14:14 UTC
 
 Pedido: a v2 ficou boa, mas o final não deve focar no Opala. No fim, mostrar uma mão suja de graxa limpando uma peça com um pano e depois duas mãos firmando um acordo. Só mãos, nenhum rosto.

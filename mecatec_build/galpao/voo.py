@@ -4,26 +4,26 @@ import numpy as np, sys, os, math, time; from scipy.interpolate import PchipInte
 FPS = 24
 # t, posição, alvo (ou None e (guinada, inclinação) em graus), distância focal, exposição
 CH = [(0.0, (-14.5, -39., 15.5), (1.5, 2., 2.2), 23, -.20), (3.2, (-7.2, -26.5, 11.2), (.6, 2., 3.6), 22, -.20), (5.7, (-1.6, -14., 5.9), (.1, 4., 3.5), 20, -.15), (7.4, (.1, -5.2, 3.25), (.1, 14., 2.0), 18, .15), (9.0, (.3, 1.6, 2.95), (-.5, 18., 1.35), 18, .55), (11.4, (.9, 7.4, 2.75), (-4.6, 14.6, .75), 18, .6), (13.6, (.55, 11.6, 4.2), (.3, 17.6, .2), 17, .6), (16.2, (0., 17.4, 7.95), (8., -89.), 15, .6), (18.4, (0., 18.5, 8.0), (30., -88.), 15, .6), (20.5, (1.9, 22.7, 5.0), (-.5, 28.6, .5), 17, .55), (22.2, (2.3, 24.1, 2.55), (-.3, 29.3, .8), 19, .5), (24.1, (-.3, 23.9, 1.42), (-.2, 29.9, 1.1), 21, .5), (26.0, (-2.75, 23.2, 1.12), (-.2, 30.3, 1.42), 22, .5), (28.6, (-3.45, 22.8, 1.18), (-.18, 30.5, 1.60), 22, .5)]
+# versão vertical: mais perto da fachada, picape no centro e, no alto, uma fileira de carros em pé no quadro (a lente larga da horizontal mostraria só céu e piso)
+CHV = [(0.0, (-13., -37., 14.5), (.4, 2., 2.4), 27, -.20), (3.2, (-6.4, -26.5, 10.6), (.3, 2., 3.3), 22, -.20), (5.7, (-1.4, -15., 5.8), (.1, 4., 3.6), 15.5, -.15), (7.4, (.1, -5.2, 3.1), (.1, 14., 2.9), 12.4, .15), (9.0, (.2, 1.6, 2.9), (-.6, 18., 2.7), 14., .55), (11.4, (-.4, 7., 2.3), (-5.9, 12.7, 1.25), 20, .6), (13.6, (1.2, 11.6, 3.9), (1.6, 18., .4), 15.5, .6), (16.2, (5.6, 17., 7.05), (4., -88.), 16.2, .6), (18.4, (5.8, 18.6, 7.15), (14., -88.), 16.2, .6)] + [(*c[:3], c[3] * .8, c[4]) for c in CH if c[0] > 18.5]
 LIGA = 21.35                                                         # instante em que o motor do Opala pega e os faróis acendem
 DUR = CH[-1][0]; NQ = round(DUR * FPS)
 def rota(vertical=False):
-    t = np.array([c[0] for c in CH]); P = np.array([c[1] for c in CH]); gu, inc = [], []
-    for _, p, a, *_ in CH:
+    K = CHV if vertical else CH; t = np.array([c[0] for c in K]); P = np.array([c[1] for c in K]); gu, inc = [], []
+    for _, p, a, *_ in K:
         if len(a) == 2: gu.append(a[0]); inc.append(a[1]); continue
         d = np.array(a) - np.array(p); gu.append(math.degrees(math.atan2(-d[0], d[1]))); inc.append(math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))))
-    f = np.arange(-60, NQ + 61) / FPS; tc = np.clip(f, 0, DUR); D_ = np.column_stack([P, gu, inc, [c[3] for c in CH], [c[4] for c in CH]]); V = PchipInterpolator(t, D_)(tc)
+    f = np.arange(-60, NQ + 61) / FPS; tc = np.clip(f, 0, DUR); D_ = np.column_stack([P, gu, inc, [c[3] for c in K], [c[4] for c in K]]); V = PchipInterpolator(t, D_)(tc)
     # começa e termina em movimento: prolonga com a velocidade das pontas
     v0 = (D_[1] - D_[0]) / (t[1] - t[0]) * .9; v1 = (D_[-1] - D_[-2]) / (t[-1] - t[-2]) * .55; V += np.minimum(f, 0)[:, None] * v0 * [1, 1, 1, 1, 1, 0, 0] + np.maximum(f - DUR, 0)[:, None] * v1 * [1, 1, 1, 1, 1, 0, 0]; V = gaussian_filter1d(V, 11, axis=0, mode='nearest')
     r = np.random.default_rng(5); n = len(f); vib = np.stack([gaussian_filter1d(r.normal(size=n), s) * math.sqrt(2 * s * 1.7725) for s in (14, 17, 15, 19, 16, 18)], 1); V[:, :3] += vib[:, :3] * .012; V[:, 3:5] += vib[:, 3:5] * .11; dg = np.gradient(V[:, 3]) * FPS; vel = np.linalg.norm(np.gradient(V[:, :3], axis=0), axis=1) * FPS; rol = gaussian_filter1d(np.clip(-dg * vel * .022, -3, 3), 9) * np.clip(1 - (np.abs(V[:, 4]) - 40) / 30, 0, 1) + vib[:, 5] * .10
-    V = np.column_stack([V, rol])[60:60 + NQ]
-    if vertical: V[:, 5] *= .80
-    return V
+    return np.column_stack([V, rol])[60:60 + NQ]
 def matriz(v):
     from mathutils import Matrix
     return Matrix.Translation(v[:3]) @ Matrix.Rotation(math.radians(v[3]), 4, 'Z') @ Matrix.Rotation(math.radians(90 + v[4]), 4, 'X') @ Matrix.Rotation(math.radians(v[7]), 4, 'Z')
 if __name__ == '__main__':
     if sys.argv[1] == 'rota':
-        V = rota(); vel = np.linalg.norm(np.gradient(V[:, :3], axis=0), axis=1) * FPS
+        V = rota('v' in sys.argv[2:]); vel = np.linalg.norm(np.gradient(V[:, :3], axis=0), axis=1) * FPS
         for y in (14.47, 21.53): i = np.nonzero(np.diff(np.sign(V[:, 1] - y)))[0]; print('treliça', y, [(round(k / FPS, 2), V[k, :3].round(2)) for k in i])
         i = np.nonzero(np.diff(np.sign(V[:, 1])))[0]; print('portão', [(round(k / FPS, 2), V[k, :3].round(2)) for k in i]); print('vel m/s', vel[::24].round(1), 'giro máx °/s', np.abs(np.gradient(V[:, 3]) * FPS).max().round(1), np.abs(np.gradient(V[:, 4]) * FPS).max().round(1), 'quadros', NQ); sys.exit()
     import bpy; bpy.ops.wm.open_mainfile(filepath=sys.argv[1]); sc = bpy.context.scene; r = sc.render; c = sc.cycles; out = sys.argv[2]; os.makedirs(out, exist_ok=True); vert = sys.argv[3] == 'vertical'; V = rota(vert); D = bpy.data
@@ -51,7 +51,7 @@ if __name__ == '__main__':
         q = matriz(v).to_quaternion(); ant = q if ant is None or ant.dot(q) >= 0 else -q; q = ant; o.location = v[:3]; o.rotation_quaternion = q; cam.lens = v[5]; o.keyframe_insert('location', frame=i); o.keyframe_insert('rotation_quaternion', frame=i); cam.keyframe_insert('lens', frame=i)
     a = sys.argv[4:]
     if a and a[0] == 'folha': qs = np.linspace(4, NQ - 3, int(a[1])).round().astype(int); r.resolution_percentage = int(a[2]) if len(a) > 2 else 33
-    else: ini, fim, ps = [int(x) for x in a] if a else (0, NQ, 1); qs = range(ini, min(fim, NQ), ps)
+    else: ini, fim, ps = [int(x) for x in a] if a else (0, NQ, 1); qs = range(ini, min(fim, NQ), ps); r.resolution_percentage = int(os.environ.get('PCT', 100))
     for i in qs:
         f = f'{out}/{i:04d}.exr'
         if os.path.exists(f): continue

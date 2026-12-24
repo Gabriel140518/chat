@@ -6,11 +6,17 @@ Aplicativo web funcional (pasta APLICATIVO). Funciona sem internet depois da pri
 PARA VER AGORA
 Abra APLICATIVO/index.html em um computador (Chrome, Edge ou Safari) e toque em "Explorar com dados de demonstração".
 
+PASSO A PASSO EM VÍDEO
+VIDEO_COMO_USAR/MECATEC_como_usar_o_aplicativo_1080x1920.mp4 (2 minutos, com narração): da instalação ao envio do orçamento e à cópia de segurança.
+
 PARA USAR NO IPHONE
 1. Hospede a pasta APLICATIVO inteira em um endereço HTTPS (domínio próprio ou serviço de hospedagem de site estático).
-2. Abra o endereço no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".
+2. Abra o endereço no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". No iOS 26, o Compartilhar pode estar dentro do botão de três pontos.
 3. Abra pelo ícone MECATEC. Em Ajustes, preencha nome empresarial, CNPJ e telefone validado.
 Abrir o arquivo pelo app Arquivos do iPhone não funciona: o iOS mostra apenas uma prévia, sem gravar dados.
+
+O QUE MUDOU EM 24/12/2026
+Ao rolar a tela no iPhone, os textos passavam por baixo do relógio e da bateria. Uma faixa escura fixa no topo corrige isso. Cálculos, cadastros e dados gravados não mudaram.
 
 LIMITES DESTA VERSÃO
 - Um aparelho, um usuário: não há sincronização nem senha. Use o bloqueio do iPhone.

@@ -92,6 +92,15 @@ PL = dict(
     roda=(18, 85, 2.8, lambda u: mis((-2.55, -.10, .44), (-2.45, .18, .40), sua(u)), lambda u: (-.80, .82, .345), lambda u: [((-2.6, -2.6 + 6.0 * u, 1.9), (-.8, .8, .35), .35, 2.4, 95, (1, 1, 1)), ((-.6, 3.0, 2.6), (-.8, .9, .6), 2.5, .3, 40, QUENTE)], lambda u: 0.),
     capo=(28, 66, 4., lambda u: mis((-1.55, .06, 1.35), (-1.50, .24, 1.37), sua(u)), lambda u: mis((.10, .80, .92), (.12, .90, .92), sua(u)), lambda u: [((3.4, -1.55 + 3.35 * sua(lim(u, -.10, .80)), 2.0), (.3, -.95 + 3.35 * sua(lim(u, -.10, .80)), .9), 4.4, .10, 15, (1, .93, .84)), ((0, .3 + 2.4 * u, 2.6), (0, .6 + .6 * u, .9), 4.2, .5, 52, (1, 1, 1))], lambda u: 0.),
     tras=(30, 120, 4.5, lambda u: mis((1.62, 6.10, .86), (1.42, 6.22, .83), sua(u)), lambda u: (.505, 4.66, .702), lambda u: [((3.4 - 5.2 * u, 6.2, 2.1), (.6, 4.6, .8), .30, 2.6, 34, FRIO), ((-2.6, 3.6, 2.6), (0, 4.4, .9), .3, 3, 45, QUENTE)], lambda u: 0.))
+# enquadramento em pé (altura maior que largura): a lente vale para o lado maior, então cada plano tem câmera própria; o perfil vira vista de cima, com a luz correndo do porta-malas ao capô
+PV = dict(
+    perfil=(56, 50, 0, lambda u: mis((0, -1.10, 8.4), (0, -.80, 8.0), sua(u)), lambda u: mis((0, 2.15, .6), (0, 2.35, .6), sua(u)), lambda u: [((0, 7.0 - 8.4 * sua(lim(u, 0, .95)), 3.4), (0, 6.9 - 8.4 * sua(lim(u, 0, .95)), 0), 4.2, .18, 170, (1, 1, 1)), ((-3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), FRIO), ((3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), QUENTE)], lambda u: 0.),
+    frente=(58, 47, 5.6, lambda u: mis((0, -4.90, .92), (0, -4.25, .96), sua(u)), lambda u: (0, 0, .60), PL['frente'][5], PL['frente'][6]),
+    farol=(30, 85, 2.8, PL['farol'][3], lambda u: (-.54, -.02, .672), PL['farol'][5], PL['farol'][6]),
+    grade=(18, 108, 3.5, PL['grade'][3], lambda u: mis((.25, -.02, .675), (.20, -.02, .675), sua(u)), PL['grade'][5], PL['grade'][6]),
+    roda=(18, 64, 2.8, PL['roda'][3], PL['roda'][4], PL['roda'][5], PL['roda'][6]),
+    capo=(28, 58, 4., lambda u: mis((-.62, -1.45, 1.62), (-.50, -1.38, 1.66), sua(u)), lambda u: mis((.02, .72, .90), (.04, .82, .90), sua(u)), PL['capo'][5], PL['capo'][6]),
+    tras=(30, 98, 4.5, PL['tras'][3], PL['tras'][4], PL['tras'][5], PL['tras'][6]))
 EXTRA = dict(farol=9, tras=9)     # quadros além do fim do movimento: a câmera já parou e a luz segue
 USA = dict(farol=37, grade=15, roda=15, perfil=47, tras=38, frente=57, capo=28)     # quadros que a montagem usa
 def prepara_plano(nome):
@@ -107,7 +116,7 @@ def grava(sc, arq, w, h):
     if hasattr(i, 'media_type'): i.media_type = 'IMAGE'
     i.file_format = 'OPEN_EXR'; i.color_depth = '16'; i.exr_codec = 'DWAA' if 'DWAA' in i.bl_rna.properties['exr_codec'].enum_items else 'ZIP'; r.filepath = str(arq) + '.tmp.exr'; t = time.time(); bpy.ops.render.render(write_still=True); os.replace(str(arq) + '.tmp.exr', arq); print('>>', Path(arq).parent.name, Path(arq).stem, round(time.time() - t, 1), flush=True)
 if __name__ == '__main__':
-    pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); lista = [int(x) for x in A_[4].split(',')]; ini, passo_q = lista[0], int(A_[5]); sc = monta(); leve(sc, spp)
+    pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); PL.update(PV if h > w else {}); lista = [int(x) for x in A_[4].split(',')]; ini, passo_q = lista[0], int(A_[5]); sc = monta(); leve(sc, spp)
     for nome in A_[6:] or PL:
         n, passo = prepara_plano(nome); (pasta / nome).mkdir(parents=True, exist_ok=True)
         for i in (lista if passo_q == 0 else range(ini, min(n + EXTRA.get(nome, 0), USA[nome]), passo_q)):

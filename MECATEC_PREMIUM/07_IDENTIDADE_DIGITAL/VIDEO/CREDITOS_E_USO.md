@@ -50,3 +50,12 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 - Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 - Ronco: na abertura, o mesmo V8 simulado do vídeo da marca. No trecho do Opala, seis cilindros em linha, genérico. Os dois vêm de simulação física (engine-sim, licença MIT); nenhum é gravação de um carro real. Turbina, injeção, metal, vento, pano e aperto de mãos também são sintetizados.
 - Este vídeo não usa o modelo "Car Concept".
+
+## Vídeo "como usar o aplicativo" (em `08_ORCAMENTOS/VIDEO_COMO_USAR`)
+
+- Imagens: telas reais do aplicativo de orçamentos, gravadas em um iPhone simulado no computador. Safari, folha de compartilhamento, calendário e conversa são desenhos neutros feitos para o vídeo; no aparelho, a aparência muda conforme a versão do iOS.
+- Dados: todos de exemplo (empresa, CNPJ zerado, cliente, placa, telefone, preços). Nenhum dado real aparece.
+- Narração: voz sintética. Modelo Kokoro 82M (licença Apache 2.0), voz pf_dora. Não é a gravação de uma pessoa.
+- Trilha: a mesma do vídeo da marca. Crédito obrigatório: "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+- Ronco da abertura: o mesmo V8 simulado do vídeo da marca. Toques e avisos são sintetizados.
+- WhatsApp e iPhone são marcas de seus donos e aparecem só para explicar o uso.

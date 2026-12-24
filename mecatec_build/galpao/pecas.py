@@ -33,6 +33,9 @@ PL = dict(  # quadros, lente, abertura, fração da luz da cena, câmera(u), alv
     freio=(freio, 16, 70, 1.0, .30, lambda u: mis((-2.55, -3.45, 3.25), (-2.20, -3.75, 3.35), sua(u)), lambda u: mis((.02, .14, 2.92), (.10, .12, 2.94), sua(u)), lambda u: [((-4.6 + 6.8 * u, -3.0, 4.6), (-.4 + 1.0 * u, 0, 2.9), .45, 3.4, 150, (1, 1, 1)), ((3.6, -2.2, 4.2), (.3, 0, 2.9), .5, 4, 90, QUENTE)], .5),
     injecao=(injecao, 30, 85, .9, .30, lambda u: mis((-4.6, -3.55, 2.15), (-3.7, -3.85, 2.02), sua(u)), lambda u: mis((-1.15, .05, 1.52), (-.55, .05, 1.50), sua(u)), lambda u: [((-4.6 + 7.6 * u, -1.6, 3.6), (-2.2 + 3.6 * u, 0, 1.4), .45, 3.4, 105, (1, 1, 1)), ((4.4, 1.8, 2.8), (-.4, 0, 1.4), .5, 4, 110, QUENTE)], 0),
     turbo=(turbo, 30, 85, 1.0, .34, lambda u: mis((.10, -4.30, 2.35), (.42, -3.95, 2.30), sua(u)), lambda u: mis((.25, -.70, 1.27), (.29, -.70, 1.30), sua(u)), lambda u: [((-3.2 + 5.6 * u, -3.0, 3.4), (.3, -.7, 1.3), .4, 2.8, 62, (1, 1, 1)), ((3.6, -.4, 2.4), (.3, -.6, 1.2), .4, 3.2, 70, QUENTE)], .5))
+def em_pe(nome, mm, cam=None, alvo=None): q = list(PL[nome]); q[2] = mm; q[5] = cam or q[5]; q[6] = alvo or q[6]; return tuple(q)
+# enquadramento em pé: a lente vale para o lado maior, por isso cada plano tem lente (e, quando preciso, câmera) própria
+PV = dict(chaves=em_pe('chaves', 85), soquetes=em_pe('soquetes', 85), engrenagens=em_pe('engrenagens', 85), freio=em_pe('freio', 70), injecao=em_pe('injecao', 85), turbo=em_pe('turbo', 85))
 def prepara_plano(nome):
     cena, n, mm, fs, fr, cam, alvo, luz, bor = PL[nome]; mexe = cena(); [D.objects.remove(o) for o in list(D.objects) if o.type == 'CAMERA']; [setattr(o.data, 'energy', o.data.energy * fr) for o in D.objects if o.type == 'LIGHT']; ls = [area(*q) for q in luz(0)]; co = camera(cam(0), alvo(0), mm, fs); sc = bpy.context.scene; sc.render.use_motion_blur = bool(bor); sc.render.motion_blur_shutter = bor or .5; sc.view_settings.exposure = 0
     def passo(u):
@@ -47,7 +50,7 @@ def prepara_plano(nome):
     return n, passo
 if __name__ == '__main__':
     import detalhe_util as U
-    pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); ini, salto = int(A_[4]), int(A_[5])
+    pasta = Path(A_[0]); w, h, spp = (int(x) for x in A_[1:4]); ini, salto = int(A_[4]), int(A_[5]); PL.update(PV if h > w else {})
     for nome in A_[6:] or PL:
         n = PL[nome][1]; falta = [i for i in range(ini, 29 if n > 20 else 15, salto) if not (pasta / nome / f'{i:04d}.exr').exists()]
         if not falta: continue
