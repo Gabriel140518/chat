@@ -29,14 +29,20 @@ def prontos(nome): return sorted(int(p.stem) for p in (Q / nome).glob('????.exr'
 def fluxo(a, b):
     g = lambda m: (np.clip(cv2.resize(m, (m.shape[1] // 2, m.shape[0] // 2), interpolation=cv2.INTER_AREA).mean(-1) * 2.5, 0, None) ** .45 * 200).clip(0, 255).astype(np.uint8); d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1); q = d.calc(g(a), g(b), None); return cv2.resize(q, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR) * 2
 @functools.lru_cache(8)
-def par(nome, a, b): A, C = exr(nome, a), exr(nome, b); return fluxo(A, C), fluxo(C, A)
+def par(nome, a, b):
+    """Movimento nos dois sentidos e o quanto cada ponto é confiável (ida e volta têm de se anular)."""
+    A, C = exr(nome, a), exr(nome, b); f, g = fluxo(A, C), fluxo(C, A); h, l = A.shape[:2]; x, y = np.meshgrid(np.arange(l, dtype=np.float32), np.arange(h, dtype=np.float32))
+    def firme(p, q): v = p + cv2.remap(q, x + p[..., 0], y + p[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); e = np.hypot(v[..., 0], v[..., 1]) / (1. + .06 * np.hypot(p[..., 0], p[..., 1])); return cv2.GaussianBlur(np.exp(-e * e), (0, 0), 2.5)
+    return f, g, firme(f, g), firme(g, f)
 def pega(nome, k):
     """Quadro k (fracionário) do close: o próprio render ou, na falta dele, interpolação por movimento entre os vizinhos."""
     n = prontos(nome); k = min(max(k, n[0]), n[-1]); a = max(x for x in n if x <= k + 1e-6); b = min(x for x in n if x >= k - 1e-6)
     if a == b or k - a < .02: return exr(nome, a)
     if b - k < .02: return exr(nome, b)
-    w = np.float32((k - a) / (b - a)); A, C = exr(nome, a), exr(nome, b); f, g = par(nome, a, b); h, l = A.shape[:2]; x, y = np.meshgrid(np.arange(l, dtype=np.float32), np.arange(h, dtype=np.float32))
-    return cv2.remap(A, x - f[..., 0] * w, y - f[..., 1] * w, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101) * (1 - w) + cv2.remap(C, x - g[..., 0] * (1 - w), y - g[..., 1] * (1 - w), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101) * w
+    w = np.float32((k - a) / (b - a)); A, C = exr(nome, a), exr(nome, b); f, g, ca, cc = par(nome, a, b); h, l = A.shape[:2]; x, y = np.meshgrid(np.arange(l, dtype=np.float32), np.arange(h, dtype=np.float32)); L = cv2.INTER_LINEAR
+    xa, ya, xc, yc = x - f[..., 0] * w, y - f[..., 1] * w, x - g[..., 0] * (1 - w), y - g[..., 1] * (1 - w); leva = lambda m, u, v, i=cv2.INTER_CUBIC: cv2.remap(m, u, v, i, borderMode=cv2.BORDER_REFLECT_101)
+    pa, pc = (1 - w) * (leva(ca, xa, ya, L) + .02), w * (leva(cc, xc, yc, L) + .02); M = (leva(A, xa, ya) * pa[..., None] + leva(C, xc, yc) * pc[..., None]) / (pa + pc)[..., None]; r = np.clip((pa / (1 - w) + pc / w) - .04, 0, 1)[..., None]
+    return np.maximum(M * r + (A * (1 - w) + C * w) * (1 - r), 0)      # onde o movimento não é confiável, fusão simples em vez de contorno torto
 # ------------------------------------------------ cor
 def brilho(m, corta=1., fino=.08, largo=.07, risco=.10):
     q = cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA); hi = np.clip(q - corta, 0, 14); g = fino * cv2.GaussianBlur(hi, (0, 0), 5) + largo * cv2.GaussianBlur(hi, (0, 0), 24)
