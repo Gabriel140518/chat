@@ -5,7 +5,7 @@ import sys, os, subprocess, functools; from pathlib import Path
 A_ = sys.argv[1:]; S = Path(A_[1]); AQ = Path(__file__).resolve(); sys.path[:0] = [str(AQ.parent), str(AQ.parents[1] / 'video')]; sys.argv = ['x', A_[0], str(S / 'video')]
 import numpy as np, cv2, filme as F_; from filme import W, H, V, XX, YY, B, bar, TT, lim, sua, sai, linha, poe, glifo, le, revela, corte, sombra, PRETO, PRATA, PRATA_C, OURO, BRANCO, LV, SB, MN, IN, MX, YL, YT
 import voo, tempo, maos; from PIL import Image
-FPS = 24; F_.TL, F_.FIM = bar(16), bar(18); FIM = bar(18); NT = round(FIM * FPS); Q = S / 'galpao/det/q'; f_ = 1 / FPS
+FPS = 24; F_.TL, F_.FIM = bar(16), bar(18); FIM = bar(18); NT = round(FIM * FPS); Q = S / ('galpao/det/qv' if V else 'galpao/det/q'); f_ = 1 / FPS
 R = voo.rota(V); VO = tempo.Tempo(str(S / ('galpao/v' if V else 'galpao/h')), R, W, H); maos.PASTA = S / 'galpao/maos'; maos.FUNDO = lambda: VO.limpo(226)[0]
 RG = np.random.default_rng(1); GR = [cv2.GaussianBlur(RG.normal(0, 1, (H, W)).astype(np.float32), (0, 0), .75) for _ in range(6)]; GR = [g / g.std() for g in GR]; RQ = np.hypot((XX - W / 2) / (W * .60), (YY - H / 2) / (H * .60))
 # ------------------------------------------------ roteiro: (início, fim, tipo, dados)
@@ -20,6 +20,7 @@ PLANOS = [(0, TT - P_FAROL, 'abertura', None), (TT - P_FAROL, b_(2, 2), 'close',
 # acabamento de cada close: exposição, ganho nas lâmpadas, aproximação inicial e final, ponto de interesse
 CL = dict(farol=(.45, 1.0, 1.00, 1.05, (.36, .45)), grade=(.35, 0, 1.03, 1.00, (.5, .5)), roda=(.35, 0, 1.00, 1.04, (.5, .55)), capo=(.25, 0, 1.00, 1.03, (.4, .5)), tras=(.35, .35, 1.00, 1.04, (.5, .45)), perfil=(.55, 0, 1.00, 1.04, (.5, .55)), frente=(.60, 1.4, 1.00, 1.03, (.5, .5)),
     soquetes=(.25, 0, 1, 1.03, (.5, .5)), engrenagens=(.30, 0, 1, 1.03, (.5, .5)), freio=(.35, 0, 1, 1.03, (.6, .5)), chaves=(.25, 0, 1, 1.03, (.5, .5)), turbo=(.30, 0, 1, 1.03, (.5, .5)), injecao=(.35, 0, 1, 1.03, (.5, .5)))
+if V: CL.update(perfil=(.70, 0, 1.00, 1.05, (.5, .5)), frente=(.75, 1.2, 1.00, 1.04, (.5, .5)), farol=(.50, .8, 1.00, 1.05, (.42, .48)), grade=(.60, 0, 1.03, 1.00, (.4, .5)), capo=(.50, 0, 1.00, 1.03, (.5, .5)), tras=(.45, .35, 1.00, 1.04, (.5, .48)), freio=(.35, 0, 1, 1.03, (.6, .4)))      # em pé, com enquadramentos próprios
 VEL = {}     # planos em câmera lenta: nome e velocidade
 # ------------------------------------------------ leitura dos closes
 @functools.lru_cache(24)
@@ -75,14 +76,17 @@ def indice(nome, t0, i): return i - q0(t0) + SALTA.get(nome, 0)      # sempre in
 def close(nome, t, t0, t1, i):
     ex, gl, z0, z1, c = CL[nome]; m = pega(nome, indice(nome, t0, int(round(t * FPS)))).copy(); h, w = m.shape[:2]; z = (z0 + (z1 - z0) * (t - t0) / (t1 - t0)) * W / w; x, y = c[0] * w, c[1] * h; m = np.maximum(cv2.warpAffine(m, np.float32([[z, 0, c[0] * W - x * z], [0, z, c[1] * H - y * z]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), 0)
     if gl: l = cv2.GaussianBlur(m.max(-1), (0, 0), 2.); m = m * (1 + gl * sua(np.clip((l - .22) / .5, 0, 1)))[..., None].astype(np.float32)
-    if nome == 'frente': m = m * (1 - .92 * sua(np.clip((YY / H - .690) / .095, 0, 1)) * (1 - .75 * sua(np.clip((np.abs(XX / W - .5) - .29) / .21, 0, 1))))[..., None].astype(np.float32)      # a saia some na sombra, abaixo do para-choque
+    if nome == 'frente' and V: y = YY / H; m = m * (1 - .92 * sua(np.clip((y - .553) / .040, 0, 1)) * (1 - sua(np.clip((y - .655) / .06, 0, 1))))[..., None].astype(np.float32); q = sua(np.clip((y - .62) / .05, 0, 1))[..., None].astype(np.float32); l = m.max(-1, keepdims=True); m = m * (1 - q) + q * m * np.float32(.36) * (l / 12 + 1e-5) ** np.float32(.80) / (l + 1e-4)      # a saia some na sombra; o reflexo dos faróis no piso fica contido, sem gerar brilho de lente
+    elif nome == 'frente': m = m * (1 - .92 * sua(np.clip((YY / H - .690) / .095, 0, 1)) * (1 - .75 * sua(np.clip((np.abs(XX / W - .5) - .29) / .21, 0, 1))))[..., None].astype(np.float32)      # a saia some na sombra, abaixo do para-choque
     F = alisa(revela(brilho(m * np.float32(2 ** ex), centro=True).astype(np.float32))); return filme_cor(F, i, vin=.30)
 @functools.lru_cache(8)
 def curva_voo(t0): from scipy.interpolate import PchipInterpolator as P; q = next(p[3] for p in PLANOS if p[0] == t0); return P([t0 + a * B for a, _ in q], [b for _, b in q])
 def drone(t, t0, t1, i): c = curva_voo(t0); return voo_em(float(c(t)), float(c(t, 1)) / FPS, i)
 def voo_em(fi, vel, i):
     """Imagem do voo no quadro pedido (fracionário): reprojeção pela profundidade, com borrão proporcional à velocidade."""
-    j = int(np.clip(round(fi), 0, len(R) - 1)); C, z = VO.limpo(j); h, w = z.shape; x0, y0 = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); d = tempo.OBT * vel / 2
+    j = int(np.clip(round(fi), 0, len(R) - 1))
+    if VO.le(j) is None: j = min((k for k in range(max(j - 3, 0), j + 4) if VO.le(k) is not None), key=lambda k: abs(k - fi))      # na vertical só parte dos ímpares foi renderizada: usa o vizinho mais próximo
+    C, z = VO.limpo(j); h, w = z.shape; x0, y0 = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); d = tempo.OBT * vel / 2
     xa, ya, _ = VO.leva(R[j], VO.pose(fi + d), z); xb, yb, _ = VO.leva(R[j], VO.pose(fi - d), z); g = lambda q: cv2.GaussianBlur(q, (0, 0), 1.5); mx, my, cx, cy = g(xa - xb), g(ya - yb), g((xa + xb) / 2 - x0), g((ya + yb) / 2 - y0); n = int(np.clip(np.ceil(np.percentile(np.hypot(mx, my), 99) / 1.3), 1, 24)); m = np.zeros_like(C)
     for u in (np.arange(n) + .5) / n - .5: m += cv2.remap(C, x0 - cx - mx * np.float32(u), y0 - cy - my * np.float32(u), cv2.INTER_CUBIC if n < 3 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     ex = float(np.interp(fi, np.arange(len(R)), R[:, 6])); m = np.clip(m / n, 0, 60); m = m if m.shape[0] == H else cv2.resize(m, (W, H), interpolation=cv2.INTER_CUBIC); nv = (1 - np.exp(-np.minimum(cv2.resize(z, (W, H), interpolation=cv2.INTER_NEAREST), 400) / 95.))[..., None] * .10; m = farois(m, fi); m = m * np.float32(2 ** (ex - .18)); m = m * (1 - nv) + nv * np.float32([.62, .60, .57])
@@ -131,10 +135,10 @@ def cena(t, i):
         if d == 'perfil': F *= np.float32(sua(lim(dt, 0, .4)))
     elif tipo == 'maos':
         n, u = i - q0(t0), (t - t0) / (t1 - t0); ac = d in ('aperto', 'firme'); F = maos.aperto(maos.PEGA + i - q0(b_(15)), u, t - b_(15)) if d == 'aperto' else maos.aperto(maos.FIRME + n, u, perto=True) if d == 'firme' else maos.real(d, n, u); F = corte(filme_cor(F, i, vin=.38, nit=.25), dt, .45); k = 0. if ac else sua(lim(t, TM[0], TM[0] + .4)) * (1 - sua(lim(t, TM[1] - .3, TM[1])))
-        if k > 0: F = titulo(F * (1 - (1 - sombra('canto')[:, ::-1]) * np.float32(k * .72)), t, *TM, x=MX if V else W - MX - 468)
+        if k > 0: F = titulo(F * (1 - (1 - (sombra('canto') if V else sombra('canto')[:, ::-1])) * np.float32(k * (.30 if V else .72))), t, *TM, x=MX if V else W - MX - 468)
         if d == 'aperto' and t >= b_(15): F = corte(F, t - b_(15), .20)
         if d == 'firme':
-            k = sua(lim(t, TF[0], TF[0] + .4)) * (1 - sua(lim(t, TF[1] - .2, TF[1]))); F = F * (1 - np.float32(.72 * k) * sua(np.clip((YY / H - .74) / .20, 0, 1))[..., None].astype(np.float32)); F = linha(F, t, TF[2], 66, W / 2, H * (.80 if V else .872), TF[0], TF[1], centro=True)
+            k = sua(lim(t, TF[0], TF[0] + .4)) * (1 - sua(lim(t, TF[1] - .2, TF[1]))); F = F * (1 - np.float32(.72 * k) * sua(np.clip((YY / H - (.58 if V else .74)) / .20, 0, 1))[..., None].astype(np.float32)); F = linha(F, t, TF[2], 66, W / 2, H * (.715 if V else .872), TF[0], TF[1], centro=True)
             if t > b_(16) - .34: q = lim(t, b_(16) - .34, b_(16)); F = zoom(F, 1 + .10 * q ** 2, .05 * q, (.53, .47)) * np.float32(1 - sua(lim(q, .30, .95)))
     else:
         F = drone(t, t0, t1, i); u = 1 - lim(dt, 0, .36)

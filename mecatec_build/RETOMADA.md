@@ -3,10 +3,11 @@
 ## Em andamento: vídeo do galpão em vertical (pedido de 24/12, 16:09 UTC)
 
 Pedido: "faz a versão vertical com esse mesmo final" (9:16, para Status e Reels). S = pasta de rascunho da sessão.
-* Voo com enquadramento próprio (`voo.py`, trajetória `CHV`): `$S/galpao/voo_v.sh` grava em `$S/galpao/v`, quadros prontos são pulados, termina com `FIM_VOO_V` em `voo_v.log`. Quadros pares no geral; todos entre 150 e 240.
-* Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`). Gravar em `$S/galpao/det/qv`.
-* Montagem: `filme_premium.py v $S ...`, som igual ao da horizontal (`$S/galpao/som_premium.wav`), `finaliza_premium.sh v $S $S/venv/bin/python`.
-* No fim: conferir, enviar com SendUserFile, commit, push, texto do PR 1 e desativar o agendamento "Continuar vídeos MECATEC".
+* Voo com enquadramento próprio (`voo.py`, trajetória `CHV`, já conferida até o quadro 400): `$S/galpao/voo_v.sh` grava em `$S/galpao/v`, quadros prontos são pulados, termina com `FIM_VOO_V` em `voo_v.log`. Quadros pares no geral; todos entre 150 e 240.
+* Closes em pé: `detalhe.py` e `pecas.py` trocam de câmera sozinhos quando a altura é maior que a largura (dicionários `PV`, conferidos por prévia). `$S/galpao/det_v.sh` (log `det_v2.log`) grava em `$S/galpao/det/qv`, primeiro os pares, depois os ímpares; termina com `FIM_DET_V`. Prontos são pulados.
+* Montagem: `filme_premium.py v $S ...` já adaptado (mãos em pé em `maos.py`, reflexo do piso na frente do Opala). `$S/galpao/partes_v.sh` monta o que não depende de render: abertura, primeiro voo, mãos e assinatura, em `$S/galpao/premium_v.mkv.partes` (partes de 24 quadros).
+* Depois de `FIM_DET_V` e `FIM_VOO_V`: `filme_premium.py v $S filme $S/galpao/premium_v.mkv` (a parte 21, se foi montada antes dos ímpares do voo, deve ser apagada antes), `finaliza_premium.sh v $S $S/venv/bin/python`. O som é o mesmo da horizontal (`$S/galpao/som_premium.wav`).
+* No fim: conferir, enviar com SendUserFile, commit, push, `CREDITOS_E_USO.md`, texto do PR 1 e desativar o agendamento "Continuar vídeos MECATEC".
 
 ## Vídeo "como usar o aplicativo" (pedido de 24/12, 16:10 UTC): entregue em 24/12, 16:58 UTC
 

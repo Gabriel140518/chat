@@ -7,6 +7,7 @@ VERDE = np.float32([101.2, 220.4, 9.3]) / 255; OURO = np.float32([0xC0, 0xA9, 0x
 # janela no quadro original (x, y, largura) no começo e no fim do plano, primeiro quadro do clipe, exposição, centro e raio da luz
 JAN = dict(graxa=((300, 6, 2130), (372, 40, 1990), 2, 1.80, (.50, .42), .60), pano=((760, 262, 1880), (846, 300, 1770), 32, .92, (.45, .52), .58)); PEGA, FIRME = 28, 57      # quadro do clipe em que as palmas se encontram (cai no tempo forte) e quadro em que começa o close das mãos firmes
 TOPO = [391, 468, 524, 557, 570, 566, 550, 526, 500, 478, 461, 451, 446, 449, 458, 470, 483, 496, 508, 516, 520, 522, 522, 519, 514, 508, 501, 495, 488, 482, 476, 472, 469, 466, 464, 463, 463, 461, 461, 460, 458, 455, 452]      # altura das mãos no clipe a partir de FIRME, medida e suavizada: a câmera acompanha o balanço. Entre os quadros 43 e 53 o próprio clipe corta as mãos: esse trecho não é usado
+if V: JAN = dict(graxa=((640, 60, 1010), (540, 70, 960), 2, 1.80, (.50, .36), .52), pano=((1035, 130, 1010), (1060, 160, 960), 32, .92, (.48, .40), .50))      # em pé: recorte fechado; o clipe acaba antes do pé do quadro e some no escuro, onde entra a frase
 @functools.lru_cache(6)
 def cru(nome, k): im = cv2.imread(f'{PASTA}/{nome}/{k:04d}.png', cv2.IMREAD_UNCHANGED); assert im is not None, f'falta {nome} {k}'; return np.ascontiguousarray(im[..., ::-1]).astype(np.float32) / 65535
 def janela(m, x, y, w, borda=cv2.BORDER_REFLECT_101):
@@ -22,7 +23,9 @@ def curva(L):
 def real(nome, n, u):
     """Cena real n quadros depois do corte; u vai de 0 a 1 no plano."""
     a, b, k0, ex, (cx, cy), raio = JAN[nome]; j = [p + (q - p) * u for p, q in zip(a, b)]; x = tinta(np.clip(janela(cru(nome, k0 + n), *j), 0, 1)); L = x ** 2.2
-    d = np.hypot((X_ - cx) * 1.25, Y_ - cy) / raio; luz = .22 + .78 * np.exp(-(d ** 2.4)); L = L * (ex * luz)[..., None] * np.float32([1.02, .985, .92]); return curva(L)
+    d = np.hypot((X_ - cx) * 1.25, Y_ - cy) / raio; luz = .22 + .78 * np.exp(-(d ** 2.4)); L = L * (ex * luz)[..., None] * np.float32([1.02, .985, .92])
+    if V: h = cru(nome, k0 + n).shape[0]; yi = j[1] + YY * (j[2] / W); L = L * (sua(np.clip((h - 8 - yi) / 330, 0, 1)) * sua(np.clip((yi - 6) / 90 + (j[1] > 0), 0, 1)))[..., None].astype(np.float32)
+    return curva(L)
 def limpa_verde(C):
     """Cor da frente e recorte: resolve a mistura com o verde conhecido do fundo, com a cor da pele vizinha como referência."""
     d = C[..., 1] - np.maximum(C[..., 0], C[..., 2]); s = cv2.erode((d < -.015).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32)
@@ -40,9 +43,13 @@ FUNDO = None      # função que devolve o quadro linear do galpão (definida po
 def aperto(k, u, dp=0., perto=False):
     """Aperto de mãos sobre o galpão desfocado. k: quadro do clipe; u: 0 a 1 no plano; dp: segundos depois do encontro das palmas (negativo antes); perto: close das mãos firmes."""
     X, a = limpa_verde(cru('aperto', k)); h, w = a.shape
-    if perto: lar = 2080 - 150 * u; x0 = 1590 - lar / 2; y0 = 360 + .8 * (TOPO[k - FIRME] - 470) + (2080 - lar) * H / W * .42
+    if V:      # em pé: só a região das mãos na largura, galpão desfocado acima e abaixo
+        lar = 1340 - 90 * u if perto else 1640 - 60 * sai(u, 2); vis = lar * H / W; x0 = (1500 if perto else 1490) - lar / 2; y0 = (TOPO[k - FIRME] * .8 + 470 * .2 + 340 if perto else 900 - 300 * sua(np.clip((k - 31) / 11, 0, 1))) - vis * .43
+    elif perto: lar = 2080 - 150 * u; x0 = 1590 - lar / 2; y0 = 360 + .8 * (TOPO[k - FIRME] - 470) + (2080 - lar) * H / W * .42
     else: lar = w * (1 - .030 * sai(u, 2)); x0 = (w - lar) * .52; y0 = 40 - 170 * sua(np.clip((k - 31) / 11, 0, 1)) + (w - lar) * H / W * .45      # a câmera sobe com as mãos
-    P = janela(np.dstack([X * a[..., None], a]), x0, y0, lar, cv2.BORDER_REPLICATE); a = np.clip(P[..., 3], 0, 1); X = np.clip(P[..., :3] / np.maximum(a, 1e-3)[..., None], 0, 1)
+    if V: yb = np.arange(h, dtype=np.float32)[:, None]; a = a * sua(np.clip((h - 3 - yb) / 46, 0, 1)) * sua(np.clip((yb - 2) / 30, 0, 1))      # em pé aparece o limite de cima e de baixo do clipe: a ponta do dedo que passa por ali some suave
+    P = janela(np.dstack([X * a[..., None], a]), x0, y0, lar, cv2.BORDER_CONSTANT if V else cv2.BORDER_REPLICATE); a = np.clip(P[..., 3], 0, 1); X = np.clip(P[..., :3] / np.maximum(a, 1e-3)[..., None], 0, 1)
     z = (1.50 if perto else 1.10) + .035 * u; cx = W * ((.44 if perto else .5) + .010 * (u - .5)); G = cv2.warpAffine(galpao(int(perto)), np.float32([[2 * z, 0, cx - z * W / 2], [0, 2 * z, H * .47 - z * H * (.40 if perto else .47)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101); G = np.clip(revela(np.maximum(G, 0)), 0, 1) ** 2.2; G = G * (1 - .16 * sua(np.clip((G.mean(-1, keepdims=True) - .18) / .4, 0, 1)) * np.float32([0, .45, 1.5]))
-    d = np.hypot((X_ - .54) * 1.35, Y_ - .47); luz = (.20 + .80 * np.exp(-(d / .44) ** 2.2)) * (1.12 - .42 * sua(np.clip((Y_ - .38) / .40, 0, 1))); X = X * .68 + (X @ LUM)[..., None] * np.float32([.33, .32, .31]); L = X ** 2.35 * (luz * (.62 + .10 * np.exp(-max(dp, 0) / .30) * (dp >= 0) * (not perto)))[..., None] * np.float32([1.0, .995, .93])
+    d = np.hypot((X_ - .50) * .80, (Y_ - .43) * 1.25) if V else np.hypot((X_ - .54) * 1.35, Y_ - .47); luz = (.20 + .80 * np.exp(-(d / .44) ** 2.2)) * (1.12 - .42 * sua(np.clip((Y_ - .38) / .40, 0, 1))); X = X * .68 + (X @ LUM)[..., None] * np.float32([.33, .32, .31]); L = X ** 2.35 * (luz * (.62 + .10 * np.exp(-max(dp, 0) / .30) * (dp >= 0) * (not perto)))[..., None] * np.float32([1.0, .995, .93])
+    if V: yc = (h - y0) / vis; e = (1 - sua(np.clip((k - 29) / 8, 0, 1))) * (not perto); s = (1 - e * sua(np.clip((Y_ - (yc - .135)) / .125, 0, 1)))[..., None].astype(np.float32); L = L * s; G = G * (.12 + .88 * s)      # a mão que chega passa do limite de baixo do clipe por alguns quadros: ali a luz cai até o escuro e o limite não aparece
     borda = cv2.GaussianBlur(1 - a, (0, 0), 7) * a; L = L + (cv2.GaussianBlur(G, (0, 0), 22) * (borda * .55)[..., None]); A = a[..., None]; O = L * A + G * (1 - A); return curva(O)

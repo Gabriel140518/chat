@@ -35,7 +35,7 @@ PL = dict(  # quadros, lente, abertura, fração da luz da cena, câmera(u), alv
     turbo=(turbo, 30, 85, 1.0, .34, lambda u: mis((.10, -4.30, 2.35), (.42, -3.95, 2.30), sua(u)), lambda u: mis((.25, -.70, 1.27), (.29, -.70, 1.30), sua(u)), lambda u: [((-3.2 + 5.6 * u, -3.0, 3.4), (.3, -.7, 1.3), .4, 2.8, 62, (1, 1, 1)), ((3.6, -.4, 2.4), (.3, -.6, 1.2), .4, 3.2, 70, QUENTE)], .5))
 def em_pe(nome, mm, cam=None, alvo=None): q = list(PL[nome]); q[2] = mm; q[5] = cam or q[5]; q[6] = alvo or q[6]; return tuple(q)
 # enquadramento em pé: a lente vale para o lado maior, por isso cada plano tem lente (e, quando preciso, câmera) própria
-PV = dict(chaves=em_pe('chaves', 85), soquetes=em_pe('soquetes', 85), engrenagens=em_pe('engrenagens', 85), freio=em_pe('freio', 70), injecao=em_pe('injecao', 85), turbo=em_pe('turbo', 85))
+PV = dict(chaves=em_pe('chaves', 85), soquetes=em_pe('soquetes', 85), engrenagens=em_pe('engrenagens', 85), freio=em_pe('freio', 62, None, lambda u: mis((.40, .14, 2.84), (.48, .12, 2.86), sua(u))), injecao=em_pe('injecao', 85), turbo=em_pe('turbo', 85))
 def prepara_plano(nome):
     cena, n, mm, fs, fr, cam, alvo, luz, bor = PL[nome]; mexe = cena(); [D.objects.remove(o) for o in list(D.objects) if o.type == 'CAMERA']; [setattr(o.data, 'energy', o.data.energy * fr) for o in D.objects if o.type == 'LIGHT']; ls = [area(*q) for q in luz(0)]; co = camera(cam(0), alvo(0), mm, fs); sc = bpy.context.scene; sc.render.use_motion_blur = bool(bor); sc.render.motion_blur_shutter = bor or .5; sc.view_settings.exposure = 0
     def passo(u):

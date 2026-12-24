@@ -94,17 +94,18 @@ PL = dict(
     tras=(30, 120, 4.5, lambda u: mis((1.62, 6.10, .86), (1.42, 6.22, .83), sua(u)), lambda u: (.505, 4.66, .702), lambda u: [((3.4 - 5.2 * u, 6.2, 2.1), (.6, 4.6, .8), .30, 2.6, 34, FRIO), ((-2.6, 3.6, 2.6), (0, 4.4, .9), .3, 3, 45, QUENTE)], lambda u: 0.))
 # enquadramento em pé (altura maior que largura): a lente vale para o lado maior, então cada plano tem câmera própria; o perfil vira vista de cima, com a luz correndo do porta-malas ao capô
 PV = dict(
-    perfil=(56, 50, 0, lambda u: mis((0, -1.10, 8.4), (0, -.80, 8.0), sua(u)), lambda u: mis((0, 2.15, .6), (0, 2.35, .6), sua(u)), lambda u: [((0, 7.0 - 8.4 * sua(lim(u, 0, .95)), 3.4), (0, 6.9 - 8.4 * sua(lim(u, 0, .95)), 0), 4.2, .18, 170, (1, 1, 1)), ((-3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), FRIO), ((3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), QUENTE)], lambda u: 0.),
+    perfil=(56, 50, 0, lambda u: mis((0, -1.10, 8.4), (0, -.80, 8.0), sua(u)), lambda u: mis((0, 2.15, .6), (0, 2.35, .6), sua(u)), lambda u: [((0, 7.0 - 8.4 * sua(lim(u, 0, .95)), 3.4), (0, 6.9 - 8.4 * sua(lim(u, 0, .95)), 0), 2.0, .18, 120, (1, 1, 1)), ((-3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), FRIO), ((3.4, 2.3, 1.5), (0, 2.3, .8), 8, .25, 46 * lim(u, .1, .5), QUENTE)], lambda u: 0.),
     frente=(58, 47, 5.6, lambda u: mis((0, -4.90, .92), (0, -4.25, .96), sua(u)), lambda u: (0, 0, .60), PL['frente'][5], PL['frente'][6]),
-    farol=(30, 85, 2.8, PL['farol'][3], lambda u: (-.54, -.02, .672), PL['farol'][5], PL['farol'][6]),
-    grade=(18, 108, 3.5, PL['grade'][3], lambda u: mis((.25, -.02, .675), (.20, -.02, .675), sua(u)), PL['grade'][5], PL['grade'][6]),
+    farol=(30, 85, 2.8, PL['farol'][3], lambda u: (-.575, -.02, .672), PL['farol'][5], PL['farol'][6]),
+    grade=(18, 108, 3.5, PL['grade'][3], lambda u: mis((.350, -.02, .69), (.312, -.02, .69), sua(u)), PL['grade'][5], PL['grade'][6]),
     roda=(18, 64, 2.8, PL['roda'][3], PL['roda'][4], PL['roda'][5], PL['roda'][6]),
-    capo=(28, 58, 4., lambda u: mis((-.62, -1.45, 1.62), (-.50, -1.38, 1.66), sua(u)), lambda u: mis((.02, .72, .90), (.04, .82, .90), sua(u)), PL['capo'][5], PL['capo'][6]),
+    capo=(28, 60, 4., lambda u: mis((-.62, -1.40, 1.70), (-.48, -1.32, 1.74), sua(u)), lambda u: mis((.02, .60, .90), (.04, .70, .90), sua(u)), lambda u, f=PL['capo'][5]: [f(u)[0], ((0, .75 + 1.15 * u, 2.6), (0, .72 + .29 * u, .9), 4.2, .09, 24, (1, 1, 1))], PL['capo'][6]),
     tras=(30, 98, 4.5, PL['tras'][3], PL['tras'][4], PL['tras'][5], PL['tras'][6]))
 EXTRA = dict(farol=9, tras=9)     # quadros além do fim do movimento: a câmera já parou e a luz segue
 USA = dict(farol=37, grade=15, roda=15, perfil=47, tras=38, frente=57, capo=28)     # quadros que a montagem usa
 def prepara_plano(nome):
     [D.objects.remove(o) for o in list(D.objects) if o.type in ('LIGHT', 'CAMERA')]; n, mm, f, cam, alvo, luz, far = PL[nome]; nome == 'tras' and lanternas3d(); ls = [area(*q[:2], q[2], q[3], q[4], q[5]) for q in luz(0)]; co = camera(cam(0), alvo(0), mm, f or None); fx = [spot((s * .604, -.10, .688), (s * .50, -3.2, 0), 0, 62, .9, .05) for s in (-1, 1)] if nome in ('frente', 'farol') else []
+    if PL['perfil'] is PV['perfil']: [setattr(q.inputs['Strength'], 'default_value', 0.) for q in bpy.context.scene.world.node_tree.nodes if q.type == 'BACKGROUND']      # em pé sobra fundo em volta do carro: fica preto, sem linha de horizonte
     def passo(u):
         for o, q in zip(ls, luz(u)): o.location = q[0]; o.rotation_euler = (Vector(q[1]) - Vector(q[0])).to_track_quat('-Z', 'Y').to_euler(); o.data.energy = q[4]
         loc, al = Vector(cam(min(u, 1))), Vector(alvo(min(u, 1))); z = (loc - al).normalized(); x = Vector((0, 0, 1)).cross(z).normalized(); co.location = loc; co.rotation_euler = Matrix((x, z.cross(x), z)).transposed().to_euler(); co.data.dof.focus_distance = (al - loc).length; acesos(far(u)); [setattr(o.data, 'energy', (95. if nome == 'frente' else 30.) * far(u)) or setattr(o.data, 'color', (1, .86, .66)) for o in fx]; [setattr(D.materials[q].node_tree.nodes['forca'].outputs[0], 'default_value', 1.35 * liga(u, .35, n / FPS)) for q in ('lv3', 'lb3') if nome == 'tras']; bpy.context.view_layer.update()
