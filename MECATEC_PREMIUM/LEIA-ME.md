@@ -45,3 +45,16 @@ PNG e JPG são imagens, não vetores. Para plotagem, bordado, corte ou gravaçã
 ## Licenças
 
 As fontes (Sora, Inter e JetBrains Mono) têm licença SIL OFL 1.1 e podem ser usadas comercialmente. Os créditos dos vídeos estão em `07_IDENTIDADE_DIGITAL/VIDEO/CREDITOS_E_USO.md`.
+
+O carro esportivo que aparece em algumas imagens é um modelo 3D de terceiro, com licença que exige crédito (CC BY 4.0). Ao publicar uma destas peças, inclua a linha abaixo na legenda ou na descrição:
+
+> Veículo em 3D: "Car Concept", Eric Chadwick, a partir de base CC0 de Unity Fan. CC BY 4.0. Cores e materiais modificados.
+
+| Peça com o carro | Onde está |
+|---|---|
+| `mockup_fachada_media.jpg`, `mockup_fachada_pequena.jpg` | `05_FACHADA` |
+| `foto_oficina_organizada.jpg`, `foto_veiculo_em_manutencao.jpg` | `02_IDENTIDADE_VISUAL/DIRECAO_FOTOGRAFICA` |
+| `post_01_marca.png`, `story_05_fale_conosco.png` e os modelos editáveis dessas peças | `07_IDENTIDADE_DIGITAL` |
+| `capa_facebook_1702x630.png` | `07_IDENTIDADE_DIGITAL/FACEBOOK` |
+
+O manual, a apresentação e as pranchas de fachada já trazem o crédito impresso. As demais imagens foram modeladas para este projeto e não exigem crédito.
