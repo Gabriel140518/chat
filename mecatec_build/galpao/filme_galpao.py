@@ -1,5 +1,5 @@
 """Acabamento do voo: revelação de cor, brilho, grão, legendas e assinatura.
-uso: python filme_galpao.py h|v <pasta de quadros exr> folha <saida.jpg> n1 n2 ... | filme <saida.mkv> | capa <saida.jpg> <n>"""
+uso: python filme_galpao.py h|v <pasta de quadros exr> folha <saida.jpg> n1 n2 ... | filme <saida.mkv> [até o quadro] | capa <saida.jpg> <n>"""
 import sys, os, subprocess; from pathlib import Path
 A_ = sys.argv[1:]; sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / 'video')]; sys.argv = ['x', A_[0], A_[1]]
 import numpy as np, cv2, filme as F_; from filme import le, revela, linha, poe, glifo, lim, sua, sai, PRATA, PRATA_C, OURO, BRANCO, PRETO, LV, SB, MN, W, H, V, RAIZ, XX, YY; import voo, tempo
@@ -50,13 +50,14 @@ def quadro(i, pasta):
     if t >= T1: C, k = cartao(t); F = F * (1 - k) + C * k
     if i > NT - 14: F = F * lim(NT - 1 - i, 0, 12)
     return (np.clip(F, 0, 1) * 255 + .5).astype(np.uint8)
-def trecho(a): ini, fim, pasta, arq = a; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '6', '-pix_fmt', 'yuv444p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', arq], stdin=subprocess.PIPE); [p.stdin.write(quadro(i, pasta).tobytes()) for i in range(ini, fim)]; p.stdin.close(); p.wait(); return arq
+def trecho(a): ini, fim, pasta, arq = a; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '6', '-pix_fmt', 'yuv444p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-f', 'matroska', arq + '.tmp'], stdin=subprocess.PIPE); [p.stdin.write(quadro(i, pasta).tobytes()) for i in range(ini, fim)]; p.stdin.close(); assert p.wait() == 0; os.replace(arq + '.tmp', arq); return arq
 if __name__ == '__main__':
     pasta, cmd, saida = A_[1], A_[2], A_[3]
     if cmd == 'folha':
         n = [int(x) for x in A_[4:]]; c = 4 if not V else 7; w = 640 if not V else 300; h = w * H // W; o = Image.new('RGB', (c * w, (len(n) + c - 1) // c * h)); [o.paste(Image.fromarray(quadro(i, pasta)).resize((w, h), Image.LANCZOS), (k % c * w, k // c * h)) for k, i in enumerate(n)]; o.save(saida, quality=88)
     elif cmd == 'capa': Image.fromarray(quadro(int(A_[4]), pasta)).save(saida, quality=93, subsampling=0)
     else:
-        from multiprocessing import Pool; k = 4; e = np.linspace(0, NT, k * 3 + 1).round().astype(int); ps = [(a, b, pasta, f'{saida}.{j:02d}.mkv') for j, (a, b) in enumerate(zip(e[:-1], e[1:]))]
-        with Pool(k) as p: q = p.map(trecho, ps, 1)
-        Path(saida + '.txt').write_text(''.join(f"file '{x}'\n" for x in q)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', saida + '.txt', '-c', 'copy', saida], check=True); [os.remove(x) for x in q + [saida + '.txt']]; print('quadros', NT, 'duração', round(DUR, 2))
+        # partes de 1 s guardadas em <saida>.partes: as que já existem são reaproveitadas; com um número no fim, monta só até esse quadro (prévia)
+        from multiprocessing import Pool; import shutil; P = saida + '.partes'; os.makedirs(P, exist_ok=True); ate = int(A_[4]) if len(A_) > 4 else NT; ps = [(a, min(a + FPS, NT), pasta, f'{P}/{a:04d}.mkv') for a in range(0, NT, FPS) if min(a + FPS, NT) <= ate]
+        with Pool(4) as p: p.map(trecho, [x for x in ps if not os.path.exists(x[3])], 1)
+        Path(P + '.txt').write_text(''.join(f"file '{x[3]}'\n" for x in ps)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', P + '.txt', '-c', 'copy', saida], check=True); os.remove(P + '.txt'); print('quadros', ps[-1][1], 'de', NT, 'duração', round(ps[-1][1] / FPS, 2)); ate == NT and shutil.rmtree(P)

@@ -12,7 +12,7 @@ Ordem dos passos (S = pasta de rascunho da sessão):
    * interior: `galpao/voo.py $S/galpao/cena/galpao.blend $S/galpao/h horizontal 206 686 1`
    * exterior: `galpao/voo.py $S/galpao/cena/galpao_ext.blend $S/galpao/h horizontal 0 206 1`
 5. `galpao/som_galpao.py $S/audio/ronco_opala.wav $S/audio/The_Complex.mp3 $S/galpao/som.wav` (ronco: `video/seis.py` seguido de `video/ronco.py`).
-6. `galpao/finaliza_galpao.sh h $S/galpao/h $S/galpao/som.wav $S/venv/bin/python $S/galpao` faz acabamento, capa, vídeo final e versão de WhatsApp.
+6. `galpao/finaliza_galpao.sh h $S/galpao/h $S/galpao/som.wav $S/venv/bin/python $S/galpao` faz acabamento, capa, vídeo final e versão de WhatsApp. O acabamento guarda partes de 1 s em `$S/galpao/galpao_h.mkv.partes` e reaproveita as que já existem; se algum quadro for refeito, apague a parte correspondente. Para uma prévia, `filme_galpao.py h <pasta> filme <saida.mkv> <até o quadro>`.
 7. Versão vertical: os mesmos comandos do passo 4 com `vertical` e a pasta `$S/galpao/v`, e o passo 6 com `v`. Em `$S/galpao` há duas filas prontas, `tudo.sh` (horizontal) e `tudo_v.sh` (vertical, começa quando a primeira termina); basta rodar de novo para retomar.
 8. `07_roteiro_video.py quadros $S/galpao/h` e `07_roteiro_video.py` refazem os quadros avulsos e o roteiro de filmagem.
 9. Conferir folha de quadros e volume, atualizar `CREDITOS_E_USO.md`, enviar com SendUserFile, commit e push.
