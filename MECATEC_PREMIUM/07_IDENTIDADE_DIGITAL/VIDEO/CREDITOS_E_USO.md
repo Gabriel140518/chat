@@ -30,3 +30,5 @@ engine-sim, de Ange Yaghi (AngeTheGreat), licença MIT.
 - Trilha: "Noite Feliz", melodia de Franz Xaver Gruber (1818), em domínio público. Arranjo e som sintetizados para este projeto; nenhuma gravação de terceiros foi usada. Não exige crédito.
 - Ronco da abertura: o mesmo som simulado do vídeo da marca.
 - Imagens: símbolo e árvore em simulação 3D (arte conceitual). Não usa o modelo de veículo.
+- Letra caligráfica: fonte Great Vibes, de TypeSETit, licença SIL OFL 1.1 (uso comercial livre), com floreios e acabamento em metal desenhados para este vídeo.
+- Nesta peça o descritor aparece como "OFICINA AUTOMOTIVA", sem "PREMIUM", a pedido.
